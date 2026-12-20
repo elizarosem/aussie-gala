@@ -25,7 +25,7 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var
 header h1{font-size:22px}
 header span{font-size:13px;opacity:.8}
 </style>
-<header><h1>SF live-avoid routing</h1><span>Routes around open Priority A police calls. Prototype.</span></header>
+<header><h1>SF live-avoid routing</h1><span>Routes around open, urgent street-threat police calls. Prototype.</span></header>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
@@ -81,13 +81,13 @@ summary{cursor:pointer;min-height:32px}
     <button class="go" id="go">Find route</button>
     <div id="status" aria-live="polite"></div>
     <div>
-      <h2 style="font-size:18px;margin-bottom:6px">Live Priority A calls <span id="count" class="small"></span></h2>
+      <h2 style="font-size:18px;margin-bottom:6px">Calls being avoided <span id="count" class="small"></span></h2>
       <p class="small" id="asof">Loading DataSF…</p>
       <ul id="calls"></ul>
     </div>
     <details>
       <summary>How this works</summary>
-      <p>Calls come from DataSF's "Law Enforcement Dispatched Calls for Service: Real-Time" feed, filtered to calls still open whose final priority is A. The feed updates every 10 minutes with a 10-minute delay, so calls are 10–20 minutes old. Calls are unverified dispatches, not confirmed crimes. This is not a safety guarantee.</p>
+      <p>Calls come from DataSF's "Law Enforcement Dispatched Calls for Service: Real-Time" feed, filtered to calls still open whose final priority is A <em>and</em> whose call type is a street threat: person with gun or knife, ShotSpotter, shooting, stabbing, aggravated assault, fight with weapons, robbery, carjacking, kidnapping, and assault or fights not marked as domestic violence. Well-being checks, mental health and suicide calls, vandalism, burglary, alarms, missing persons and domestic-violence calls are not avoided. The feed updates every 10 minutes with a 10-minute delay, so calls are 10–20 minutes old. Calls are unverified dispatches, not confirmed crimes. This is not a safety guarantee.</p>
       <p>Driving: nearby calls are sent to Mapbox as excluded road points, and the route that stays clear of them (about one road segment) is picked. Walking: the route is checked against a block-sized radius (about 120 m) and detours are added around any call it passes.</p>
     </details>
   </aside>
@@ -103,12 +103,19 @@ const FEED = 'https://data.sf.gov/resource/gnap-fj3t.json';
 const SF_BBOX = [-122.52, 37.70, -122.35, 37.84];
 const RADIUS = {drive: 30, walk: 120};   // metres: ~one road segment / ~one block
 const REFRESH_MS = 5 * 60 * 1000;
+// Only Priority A calls of these final types are avoided (street threats to passers-by).
+// Exact match, so "... DV" (domestic violence, usually indoors) variants are left out.
+const AVOID_TYPES = new Set([
+  'PERSON W/GUN', 'PERSON W/KNIFE', 'SHOT SPOTTER', 'SHOOTING', 'SHOTS FIRED', 'STABBING',
+  'AGG ASSAULT / ADW', 'FIGHT W/WEAPONS', 'ROBBERY', 'STRONGARM ROBBERY', 'CARJACKING',
+  'KIDNAPPING', 'ASSAULT / BATTERY', 'FIGHT NO WEAPON'
+]);
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token = MAPBOX_TOKEN;
 try { token = token || localStorage.getItem('mbtoken') || ''; } catch (e) {}
-let mode = 'drive', calls = [], start = null, end = null, tiles;
+let openA = 0, mode = 'drive', calls = [], start = null, end = null, tiles;
 
 // ===== Map =====
 const map = L.map('map', {zoomControl: true}).setView([37.7749, -122.4194], 13);
@@ -173,11 +180,13 @@ async function loadCalls() {
     if (!r.ok) throw new Error('DataSF ' + r.status);
     const rows = await r.json();
     const capMs = +$('cap').value * 3600000;
-    calls = rows.map(x => ({
+    const recent = rows.filter(x => { const t = pacific(x.received_datetime); return t && Date.now() - t <= capMs; });
+    openA = recent.length;
+    calls = recent.filter(x => AVOID_TYPES.has((x.call_type_final_desc || '').trim().toUpperCase())).map(x => ({
       id: x.id, type: x.call_type_final_desc || x.call_type_original_desc || 'Call',
       hood: x.analysis_neighborhood || '', where: (x.intersection_name || '').replace(/\\/g, '&'),
       at: pacific(x.received_datetime), pt: x.intersection_point.coordinates
-    })).filter(c => c.at && Date.now() - c.at <= capMs).sort((a, b) => b.at - a.at);
+    })).sort((a, b) => b.at - a.at);
     const asOf = rows[0]?.data_as_of ? pacific(rows[0].data_as_of) : null;
     $('asof').textContent = asOf ? `Feed as of ${asOf.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})} (${ago(asOf)}). Refreshes every 5 min.` : 'No open Priority A calls right now.';
     drawCalls();
@@ -194,7 +203,7 @@ function drawCalls(hit = new Set()) {
     L.circleMarker(ll, {radius: 6, color: '#fff', weight: 2, fillColor: '#ff2e7e', fillOpacity: 1})
       .bindPopup(`<b>${esc(c.type)}</b><br>${esc(c.where)}<br>${esc(c.hood)} · ${esc(ago(c.at))}`).addTo(callLayer);
   }
-  $('count').textContent = `(${calls.length})`;
+  $('count').textContent = `(${calls.length} of ${openA} open Priority A)`;
   $('calls').innerHTML = calls.map(c => `<li>${esc(c.type)}<small>${esc(c.where)}${c.hood ? ' · ' + esc(c.hood) : ''} · ${esc(ago(c.at))}</small></li>`).join('') || '<li class="small" style="border:0">None open right now.</li>';
 }
 
@@ -272,7 +281,7 @@ async function run() {
     drawCalls(new Set(best.h.map(h => h.c.id)));
     const mins = Math.round(best.r.duration / 60), km = (best.r.distance / 1000).toFixed(1);
     if (best.h.length) status(`<b class="warn">${mins} min · ${km} km</b>Passes within ${Math.round(Math.min(...best.h.map(h => h.d)))} m of ${best.h.length} open call${best.h.length > 1 ? 's' : ''}. No clear route found around ${best.h.length > 1 ? 'them' : 'it'}.`, '');
-    else status(`<b class="ok">${mins} min · ${km} km</b>Stays at least ${R} m from all ${calls.length} open Priority A calls.`, '');
+    else status(`<b class="ok">${mins} min · ${km} km</b>Stays at least ${R} m from all ${calls.length} street-threat calls.`, '');
   } catch (e) { status(esc(e.message), 'warn'); }
   $('go').disabled = false;
 }
