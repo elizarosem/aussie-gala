@@ -3,320 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SF live-avoid routing</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>The Aussie Gala 2027</title>
+<meta name="description" content="AACC 51st Australian Gala & Innovation Awards, Saturday 6 February 2027 at The Westin St. Francis, San Francisco. Explore the auction prizes and the guest guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-/* Prototype: routes around OPEN Priority A (final rating) SFPD dispatch calls from DataSF.
-   To deploy publicly, paste a URL-restricted Mapbox public token into MAPBOX_TOKEN below. */
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e6f4f8);--mute:light-dark(#4b6470,#9bb8c3);--accent:#ff2e7e;--route:#0077b6;--line:light-dark(#c4dde6,#1d4b5c)}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr}
-h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
-button,input,select{font:inherit;font-size:16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--navy:#0d1b3e;--gold:#c9a227;--cream:#f7f1e3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--navy);color:var(--cream);font:17px/1.55 "DM Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:900px;margin:0 auto;padding:48px 20px}
+.tag{font-family:Caveat,cursive;color:var(--gold);font-size:32px;line-height:1}
+h1{font-size:clamp(38px,8vw,68px);line-height:1.02;margin:10px 0 14px}
+p{margin:0;opacity:.9;max-width:60ch}
+.when{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 34px;font-weight:500}
+.when span{border-top:2px solid var(--gold);padding-top:6px}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.go a{display:block;text-decoration:none;color:var(--navy);background:var(--cream);border-radius:16px;padding:22px 22px 20px;border-bottom:6px solid var(--gold)}
+.go a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.go b{display:block;font-size:24px;line-height:1.1;margin-bottom:6px}
+.go span{font-size:15px;color:#55607a}
+footer{text-align:center;padding:20px;font-size:14px;opacity:.75}
 </style>
 </head>
 <body>
-<style>
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
-header h1{font-size:22px}
-header span{font-size:13px;opacity:.8}
-</style>
-<header><h1>SF live-avoid routing</h1><span>Routes around open, urgent street-threat police calls. Prototype.</span></header>
-
-<style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
-#map{min-height:0}
-aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:52vh auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}body{display:block}main{min-height:0}#map{height:52vh}}
-label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
-input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-input:focus,select:focus,button:focus{outline:3px solid var(--accent);outline-offset:1px}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{flex:1;border:0;background:transparent;color:var(--ink);min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.go{background:var(--accent);color:#fff;border:0;border-radius:8px;min-height:48px;font-weight:600;cursor:pointer}
-.go:disabled{opacity:.5}
-.small{font-size:13px;color:var(--mute)}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:44px;cursor:pointer;padding:0 12px}
-#status{font-size:15px}
-#status b{font-family:"Space Grotesk",sans-serif;font-size:20px;display:block}
-.ok{color:light-dark(#0a7a45,#5fe0a0)}.warn{color:var(--accent)}
-#calls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-#calls li{border-left:4px solid var(--accent);padding:4px 10px;font-size:14px}
-#calls li small{display:block;color:var(--mute)}
-details{font-size:14px}
-summary{cursor:pointer;min-height:32px}
-.leaflet-container{font:14px Inter,sans-serif}
-</style>
 <main>
-  <div id="map" aria-label="Map of San Francisco"></div>
-  <aside>
-    <div id="tokenBox">
-      <label for="token">Mapbox public access token (starts with pk.)</label>
-      <div class="row"><input id="token" autocomplete="off" spellcheck="false" placeholder="pk.…"><button class="ghost" id="saveToken" style="flex:none">Save</button></div>
-      <p class="small">Stored only in this browser. Free at mapbox.com.</p>
-    </div>
-
-    <div>
-      <label for="from">From</label>
-      <div class="row"><input id="from" placeholder="Address, or tap the map"><button class="ghost" id="here" style="flex:none" title="Use my location">Me</button></div>
-    </div>
-    <div>
-      <label for="to">To</label>
-      <input id="to" placeholder="Address, or tap the map">
-    </div>
-    <div class="seg" role="group" aria-label="Travel mode">
-      <button id="mDrive" aria-pressed="true">Driving</button>
-      <button id="mWalk" aria-pressed="false">Walking</button>
-    </div>
-    <div>
-      <label for="cap">Ignore calls open longer than</label>
-      <select id="cap"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option></select>
-    </div>
-    <button class="go" id="go">Find route</button>
-    <div id="status" aria-live="polite"></div>
-    <div>
-      <h2 style="font-size:18px;margin-bottom:6px">Calls being avoided <span id="count" class="small"></span></h2>
-      <p class="small" id="asof">Loading DataSF…</p>
-      <ul id="calls"></ul>
-    </div>
-    <details>
-      <summary>How this works</summary>
-      <p>Calls come from DataSF's "Law Enforcement Dispatched Calls for Service: Real-Time" feed, filtered to calls still open whose final priority is A <em>and</em> whose call type is a street threat: person with gun or knife, ShotSpotter, shooting, stabbing, aggravated assault, fight with weapons, robbery, carjacking, kidnapping, and assault or fights not marked as domestic violence. Well-being checks, mental health and suicide calls, vandalism, burglary, alarms, missing persons and domestic-violence calls are not avoided. The feed updates every 10 minutes with a 10-minute delay, so calls are 10–20 minutes old. Calls are unverified dispatches, not confirmed crimes. This is not a safety guarantee.</p>
-      <p>Driving: nearby calls are sent to Mapbox as excluded road points, and the route that stays clear of them (about one road segment) is picked. Walking: the route is checked against a block-sized radius (about 120 m) and detours are added around any call it passes.</p>
-    </details>
-  </aside>
+  <div class="tag">You're invited</div>
+  <h1>The Aussie Gala 2027</h1>
+  <p>The Australian American Chamber of Commerce's 51st Australian Gala &amp; Innovation Awards.</p>
+  <div class="when"><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span></div>
+  <div class="go">
+    <a href="auction/"><b>Explore the auction</b><span>Every prize on a map, with videos. Build your shortlist before the night.</span></a>
+    <a href="gala/"><b>Guest guide</b><span>Getting there, morning-of coffee and runs, hair and nails, and pre-gala drinks.</span></a>
+  </div>
 </main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-{
-// ===== Settings =====
-const MAPBOX_TOKEN = '';           // paste a URL-restricted public token here when you host it
-const DATASF_APP_TOKEN = '';       // optional, raises DataSF rate limits
-const FEED = 'https://data.sf.gov/resource/gnap-fj3t.json';
-const SF_BBOX = [-122.52, 37.70, -122.35, 37.84];
-const RADIUS = {drive: 30, walk: 120};   // metres: ~one road segment / ~one block
-const REFRESH_MS = 5 * 60 * 1000;
-// Only Priority A calls of these final types are avoided (street threats to passers-by).
-// Exact match, so "... DV" (domestic violence, usually indoors) variants are left out.
-const AVOID_TYPES = new Set([
-  'PERSON W/GUN', 'PERSON W/KNIFE', 'SHOT SPOTTER', 'SHOOTING', 'SHOTS FIRED', 'STABBING',
-  'AGG ASSAULT / ADW', 'FIGHT W/WEAPONS', 'ROBBERY', 'STRONGARM ROBBERY', 'CARJACKING',
-  'KIDNAPPING', 'ASSAULT / BATTERY', 'FIGHT NO WEAPON'
-]);
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token = MAPBOX_TOKEN;
-try { token = token || localStorage.getItem('mbtoken') || ''; } catch (e) {}
-let openA = 0, mode = 'drive', calls = [], start = null, end = null, tiles;
-
-// ===== Map =====
-const map = L.map('map', {zoomControl: true}).setView([37.7749, -122.4194], 13);
-function setTiles() {
-  if (tiles) map.removeLayer(tiles);
-  tiles = token
-    ? L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {tileSize: 512, zoomOffset: -1, maxZoom: 19, attribution: '© Mapbox © OpenStreetMap'})
-    : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap contributors'});
-  tiles.addTo(map);
-}
-setTiles();
-const callLayer = L.layerGroup().addTo(map);
-const routeLayer = L.layerGroup().addTo(map);
-const pinLayer = L.layerGroup().addTo(map);
-$('token').value = token;
-if (MAPBOX_TOKEN) $('tokenBox').hidden = true;
-
-// ===== Time: DataSF timestamps are Pacific wall-clock with no offset =====
-function laOffset(ms) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Los_Angeles', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
-  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms;
-}
-function pacific(s) {
-  if (!s) return null;
-  const [d, t = '00:00:00'] = s.split('T');
-  const [y, m, da] = d.split('-').map(Number);
-  const [hh, mm, ss] = t.split(':').map(parseFloat);
-  const wall = Date.UTC(y, m - 1, da, hh, mm, Math.floor(ss || 0));
-  return new Date(wall - laOffset(wall));
-}
-const ago = dt => { const m = Math.round((Date.now() - dt) / 60000); return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
-
-// ===== Geometry (metres, local flat projection — fine at city scale) =====
-const K = 111320;
-function toXY(p, lat0) { return [p[0] * K * Math.cos(lat0 * Math.PI / 180), p[1] * K]; }
-function distToLine(pt, line) {   // pt [lon,lat], line [[lon,lat],...] -> {d, i}
-  const lat0 = pt[1], P = toXY(pt, lat0);
-  let best = {d: Infinity, i: 0};
-  for (let i = 0; i < line.length - 1; i++) {
-    const A = toXY(line[i], lat0), B = toXY(line[i + 1], lat0);
-    const dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy;
-    let t = L2 ? ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / L2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    const d = Math.hypot(P[0] - (A[0] + t * dx), P[1] - (A[1] + t * dy));
-    if (d < best.d) best = {d, i};
-  }
-  return best;
-}
-function offset(pt, dirFrom, dirTo, metres, side) {   // point `metres` to one side of a direction
-  const lat0 = pt[1], A = toXY(dirFrom, lat0), B = toXY(dirTo, lat0);
-  let dx = B[0] - A[0], dy = B[1] - A[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-  const P = toXY(pt, lat0), x = P[0] - dy * metres * side, y = P[1] + dx * metres * side;
-  return [x / (K * Math.cos(lat0 * Math.PI / 180)), y / K];
-}
-
-// ===== Live calls =====
-async function loadCalls() {
-  const where = "priority_final='A' AND close_datetime IS NULL AND intersection_point IS NOT NULL";
-  const url = `${FEED}?$limit=500&$where=${encodeURIComponent(where)}${DATASF_APP_TOKEN ? '&$$app_token=' + DATASF_APP_TOKEN : ''}`;
-  try {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('DataSF ' + r.status);
-    const rows = await r.json();
-    const capMs = +$('cap').value * 3600000;
-    const recent = rows.filter(x => { const t = pacific(x.received_datetime); return t && Date.now() - t <= capMs; });
-    openA = recent.length;
-    calls = recent.filter(x => AVOID_TYPES.has((x.call_type_final_desc || '').trim().toUpperCase())).map(x => ({
-      id: x.id, type: x.call_type_final_desc || x.call_type_original_desc || 'Call',
-      hood: x.analysis_neighborhood || '', where: (x.intersection_name || '').replace(/\\/g, '&'),
-      at: pacific(x.received_datetime), pt: x.intersection_point.coordinates
-    })).sort((a, b) => b.at - a.at);
-    const asOf = rows[0]?.data_as_of ? pacific(rows[0].data_as_of) : null;
-    $('asof').textContent = asOf ? `Feed as of ${asOf.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})} (${ago(asOf)}). Refreshes every 5 min.` : 'No open Priority A calls right now.';
-    drawCalls();
-  } catch (e) {
-    $('asof').textContent = 'Could not load DataSF feed: ' + e.message;
-  }
-}
-function drawCalls(hit = new Set()) {
-  callLayer.clearLayers();
-  const R = RADIUS[mode];
-  for (const c of calls) {
-    const ll = [c.pt[1], c.pt[0]];
-    L.circle(ll, {radius: R, color: '#ff2e7e', weight: 1, fillOpacity: hit.has(c.id) ? .35 : .12}).addTo(callLayer);
-    L.circleMarker(ll, {radius: 6, color: '#fff', weight: 2, fillColor: '#ff2e7e', fillOpacity: 1})
-      .bindPopup(`<b>${esc(c.type)}</b><br>${esc(c.where)}<br>${esc(c.hood)} · ${esc(ago(c.at))}`).addTo(callLayer);
-  }
-  $('count').textContent = `(${calls.length} of ${openA} open Priority A)`;
-  $('calls').innerHTML = calls.map(c => `<li>${esc(c.type)}<small>${esc(c.where)}${c.hood ? ' · ' + esc(c.hood) : ''} · ${esc(ago(c.at))}</small></li>`).join('') || '<li class="small" style="border:0">None open right now.</li>';
-}
-
-// ===== Mapbox helpers =====
-async function geocode(q) {
-  const u = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(q)}&bbox=${SF_BBOX.join(',')}&proximity=-122.4194,37.7749&limit=1&access_token=${token}`;
-  const r = await fetch(u); if (!r.ok) throw new Error('Address lookup failed (' + r.status + ')');
-  const j = await r.json(); const f = j.features?.[0];
-  if (!f) throw new Error(`Couldn't find "${q}" in San Francisco`);
-  return f.geometry.coordinates;
-}
-async function directions(points, {exclude = [], alternatives = false} = {}) {
-  const profile = mode === 'drive' ? 'mapbox/driving-traffic' : 'mapbox/walking';
-  let u = `https://api.mapbox.com/directions/v5/${profile}/${points.map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(';')}?geometries=geojson&overview=full&access_token=${token}`;
-  if (alternatives) u += '&alternatives=true';
-  if (exclude.length) u += '&exclude=' + encodeURIComponent(exclude.map(p => `point(${p[0].toFixed(6)} ${p[1].toFixed(6)})`).join(','));
-  const r = await fetch(u); const j = await r.json();
-  if (!r.ok || j.code !== 'Ok') throw new Error(j.message || j.code || 'Routing failed');
-  return j.routes;
-}
-
-// ===== Routing =====
-function hits(route, R) {
-  const line = route.geometry.coordinates;
-  return calls.map(c => ({c, ...distToLine(c.pt, line)})).filter(h => h.d < R);
-}
-const better = (a, b) => a.h.length - b.h.length || a.r.duration - b.r.duration;
-
-async function findRoute() {
-  const R = RADIUS[mode];
-  // Calls near the trip corridor, nearest first, max 50 (Mapbox limit)
-  const corridor = calls.map(c => ({c, d: distToLine(c.pt, [start, end]).d})).filter(x => x.d < 2500).sort((a, b) => a.d - b.d).slice(0, 50).map(x => x.c.pt);
-  let routes;
-  if (mode === 'drive') {
-    try { routes = await directions([start, end], {exclude: corridor, alternatives: true}); }
-    catch (e) { routes = await directions([start, end], {alternatives: true}); }
-  } else routes = await directions([start, end]);
-  let best = routes.map(r => ({r, h: hits(r, R), vias: []})).sort(better)[0];
-  const alts = routes.filter(r => r !== best.r);
-
-  // Detour loop: push a waypoint ~2.5x radius to either side of the first call still on the route
-  for (let k = 0; k < 4 && best.h.length; k++) {
-    const line = best.r.geometry.coordinates;
-    const h = best.h.slice().sort((a, b) => a.i - b.i)[0];
-    const a = line[Math.max(0, h.i - 1)], b = line[Math.min(line.length - 1, h.i + 2)];
-    const tries = [];
-    for (const side of [1, -1]) {
-      const via = offset(h.c.pt, a, b, Math.max(R * 2.5, 250), side);
-      const vias = [...best.vias, via].sort((p, q) => distToLine(p, [start, end]).i - distToLine(q, [start, end]).i || dist(start, p) - dist(start, q));
-      try {
-        const rs = await directions([start, ...vias, end], mode === 'drive' ? {exclude: corridor.slice(0, 50)} : {});
-        tries.push({r: rs[0], h: hits(rs[0], R), vias});
-      } catch (e) {}
-    }
-    const cand = tries.sort(better)[0];
-    if (!cand || cand.h.length >= best.h.length) break;
-    best = cand;
-  }
-  return {best, alts, R};
-}
-const dist = (p, q) => Math.hypot((p[0] - q[0]) * K * Math.cos(p[1] * Math.PI / 180), (p[1] - q[1]) * K);
-
-async function run() {
-  if (!token) { status('Add your Mapbox token first.', 'warn'); $('token').focus(); return; }
-  $('go').disabled = true; status('Finding a route…');
-  try {
-    if (!start || $('from').dataset.q !== $('from').value) { start = await geocode($('from').value); $('from').dataset.q = $('from').value; }
-    if (!end || $('to').dataset.q !== $('to').value) { end = await geocode($('to').value); $('to').dataset.q = $('to').value; }
-    drawPins();
-    const {best, alts, R} = await findRoute();
-    routeLayer.clearLayers();
-    alts.forEach(r => L.geoJSON(r.geometry, {style: {color: '#7aa6b8', weight: 4, opacity: .6}}).addTo(routeLayer));
-    const g = L.geoJSON(best.r.geometry, {style: {color: '#0077b6', weight: 6, opacity: .95}}).addTo(routeLayer);
-    map.fitBounds(g.getBounds(), {padding: [30, 30]});
-    drawCalls(new Set(best.h.map(h => h.c.id)));
-    const mins = Math.round(best.r.duration / 60), km = (best.r.distance / 1000).toFixed(1);
-    if (best.h.length) status(`<b class="warn">${mins} min · ${km} km</b>Passes within ${Math.round(Math.min(...best.h.map(h => h.d)))} m of ${best.h.length} open call${best.h.length > 1 ? 's' : ''}. No clear route found around ${best.h.length > 1 ? 'them' : 'it'}.`, '');
-    else status(`<b class="ok">${mins} min · ${km} km</b>Stays at least ${R} m from all ${calls.length} street-threat calls.`, '');
-  } catch (e) { status(esc(e.message), 'warn'); }
-  $('go').disabled = false;
-}
-function status(html, cls) { $('status').className = cls || ''; $('status').innerHTML = html; }
-function drawPins() {
-  pinLayer.clearLayers();
-  if (start) L.circleMarker([start[1], start[0]], {radius: 8, color: '#fff', weight: 3, fillColor: '#06222e', fillOpacity: 1}).bindTooltip('Start').addTo(pinLayer);
-  if (end) L.circleMarker([end[1], end[0]], {radius: 8, color: '#06222e', weight: 3, fillColor: '#fff', fillOpacity: 1}).bindTooltip('End').addTo(pinLayer);
-}
-
-// ===== Events =====
-$('saveToken').addEventListener('click', () => { token = $('token').value.trim(); try { localStorage.setItem('mbtoken', token); } catch (e) {} setTiles(); status(token ? 'Token saved.' : '', 'ok'); });
-$('go').addEventListener('click', run);
-for (const id of ['from', 'to']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
-const setMode = m => { mode = m; $('mDrive').setAttribute('aria-pressed', m === 'drive'); $('mWalk').setAttribute('aria-pressed', m === 'walk'); drawCalls(); if (start && end) run(); };
-$('mDrive').addEventListener('click', () => setMode('drive'));
-$('mWalk').addEventListener('click', () => setMode('walk'));
-$('cap').addEventListener('change', loadCalls);
-map.on('click', e => {   // tap map: first sets start, then end
-  const p = [+e.latlng.lng.toFixed(6), +e.latlng.lat.toFixed(6)], label = `${p[1]}, ${p[0]}`;
-  if (!start || end) { start = p; end = null; $('from').value = $('from').dataset.q = label; $('to').value = ''; delete $('to').dataset.q; }
-  else { end = p; $('to').value = $('to').dataset.q = label; run(); }
-  drawPins();
-});
-$('here').addEventListener('click', () => {
-  if (!navigator.geolocation) return status('Location not available here.', 'warn');
-  navigator.geolocation.getCurrentPosition(pos => {
-    start = [+pos.coords.longitude.toFixed(6), +pos.coords.latitude.toFixed(6)];
-    $('from').value = $('from').dataset.q = 'My location'; drawPins(); map.setView([start[1], start[0]], 15);
-  }, () => status('Location permission was refused.', 'warn'));
-});
-
-loadCalls();
-setInterval(loadCalls, REFRESH_MS);
-}
-</script>
+<footer>Australian American Chamber of Commerce</footer>
 </body>
 </html>
