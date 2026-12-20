@@ -56,6 +56,8 @@ a{color:inherit}
 .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .media{aspect-ratio:16/9;background:var(--navy);position:relative}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.media.reel{aspect-ratio:auto;height:min(78vh,700px);background:#fff}
+.media.reel iframe{left:50%;transform:translateX(-50%);max-width:420px}
 .media .tile{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--cream);font-weight:700;font-size:clamp(22px,4vw,32px);line-height:1.1}
 .media .tile small{display:block;font-family:Caveat,cursive;font-weight:600;color:var(--gold);font-size:26px;margin-top:8px}
 .body{padding:16px 18px 18px}
@@ -106,7 +108,7 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 {
 // ===== Edit prizes here =====
 // loc: [lat, lng]. Australian longitudes are stored minus 360 so journeys cross the Pacific (e.g. Sydney 151.21 -> -208.79).
-// video: a YouTube video id (optional). img: an image URL beside this page (optional), e.g. 'img/bridge.jpg'.
+// video: a YouTube video id (optional). reel: an Instagram reel code (optional, from instagram.com/reel/CODE/). img: an image URL beside this page (optional), e.g. 'img/bridge.jpg'.
 const GALA = [37.78794, -122.40895];
 const ITEMS = [
   { id: 'sailgp', cat: 'experience', name: 'Flying Roos x SailGP', place: 'San Francisco Bay', loc: [37.8057, -122.4440],
@@ -128,7 +130,7 @@ const ITEMS = [
   { id: 'rosewood', cat: 'stay', name: 'Two nights at Rosewood Sand Hill', place: 'Menlo Park, Silicon Valley', loc: [37.4209, -122.2125],
     hook: 'A luxury escape in the hills of Silicon Valley.',
     desc: 'A two-night stay at Rosewood Sand Hill in Menlo Park.',
-    value: '$3,500', donor: 'Rosewood Sand Hill', video: 'Z4qmfgOwKNc', col: '#3e5c45' },
+    value: '$3,500', donor: 'Rosewood Sand Hill', reel: 'DUkNWQpDnO3', col: '#3e5c45' },
   { id: 'westin', cat: 'stay', name: 'A weekend at The Westin St. Francis', place: 'Union Square, San Francisco', loc: [37.7884, -122.4096],
     hook: 'Come back to where the gala happened.',
     desc: 'A weekend stay at the historic Westin St. Francis on Union Square, home of the Aussie Gala.',
@@ -191,6 +193,7 @@ function drawArc(to) {
 // ===== Detail panel =====
 let current = null;
 function media(it, autoplay) {
+  if (it.reel) return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/embed/" title="${esc(it.name)} on Instagram" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" scrolling="no"></iframe>`;
   if (it.video) return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.video)}?rel=0&playsinline=1${autoplay ? '&autoplay=1&mute=1' : ''}" title="${esc(it.name)} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   const bg = it.img ? `background:url('${esc(it.img)}') center/cover` : `background:linear-gradient(135deg,${it.col},#0d1b3e)`;
   return `<div class="tile" style="${bg}">${it.img ? '' : `<div>${esc(it.name)}<small>${esc(it.place)}</small></div>`}</div>`;
@@ -199,11 +202,11 @@ function open(id, fly = true, autoplay = false) {
   const it = ITEMS.find(x => x.id === id) || ITEMS[0];
   current = it.id;
   const isSaved = saved.has(it.id);
-  $('detail').innerHTML = `<div class="media">${media(it, autoplay)}</div><div class="body">
+  $('detail').innerHTML = `<div class="media${it.reel ? ' reel' : ''}">${media(it, autoplay)}</div><div class="body">
     <div class="kicker">${esc(it.place)}</div><h2>${esc(it.name)}</h2>
     <p><b>${esc(it.hook)}</b> ${esc(it.desc)}</p>
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
-    <div class="acts"><button id="save" class="${isSaved ? 'on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to shortlist'}</button><button id="share">Copy link</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}</div>
+    <div class="acts"><button id="save" class="${isSaved ? 'on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to shortlist'}</button><button id="share">Copy link</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}${it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
   $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); renderGrid(); };
   $('share').onclick = async () => { const url = location.href.split('#')[0] + '#' + it.id;
