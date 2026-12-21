@@ -192,7 +192,7 @@ const ITEMS = [
   { id: 'armadillo', cat: 'aussie', name: 'Armadillo Nimbus rug', place: 'From Sydney, Australia', loc: [-33.8730, -208.7800],
     hook: 'A hand-woven rug from a Sydney-born B Corp.',
     desc: 'A handmade Nimbus rug in Wasabi, 6 feet in diameter, from Armadillo, the rug brand founded in Sydney in 2009 and Australia\'s first B Corp-certified rug company.',
-    value: '$1,500', donor: 'Armadillo', reel: 'DMo5hvFow4Z', img: 'img/armadillo.jpg', photos: ['img/armadillo-room.jpg', 'img/armadillo-close.jpg'], col: '#8c6d4a' },
+    value: '$1,500', donor: 'Armadillo', reel: 'DMo5hvFow4Z', img: 'img/armadillo.jpg', cover: 'img/armadillo-room.jpg', posts: ['img:img/armadillo-close.jpg', 'reel:DMo5hvFow4Z'], watchLabel: 'See more of the gorgeous Nimbus', col: '#8c6d4a' },
   { id: 'kendone', cat: 'aussie', name: 'Ken Done signed print: "Summer from the Verandah"', place: 'From Sydney, Australia', loc: [-33.8592, -208.7913],
     hook: 'Sydney Harbour summer, in Ken Done\'s joyful colour.',
     desc: 'A limited edition silkscreen print of "Summer from the Verandah" (1993) by Ken Done, from an edition of 99 and hand signed by the artist. Printed on paper, 50 × 70 cm (about 20 × 28 in), unframed.',
@@ -275,7 +275,7 @@ function media(it, autoplay) {
     const watchP = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch the video on Instagram</a>` : '';
     const n = it.posts.length + (it.img ? 1 : 0);
     const first = it.img ? `<div class="pg"><img class="cover" src="${esc(it.cover || it.img)}" alt="${esc(it.name)}"></div>` : '';
-    return `<div class="gal posts">${first}${it.posts.map((c, i) => `<div class="pg"><iframe src="https://www.instagram.com/${c.startsWith('reel:') ? 'reel/' + encodeURIComponent(c.slice(5)) : 'p/' + encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe>${c.startsWith('reel:') ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(c.slice(5))}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}</div>`).join('')}</div>
+    return `<div class="gal posts">${first}${it.posts.map((c, i) => c.startsWith('img:') ? `<div class="pg"><img class="cover" src="${esc(c.slice(4))}" alt="${esc(it.name)}, photo ${i + 2}" loading="lazy"></div>` : `<div class="pg"><iframe src="https://www.instagram.com/${c.startsWith('reel:') ? 'reel/' + encodeURIComponent(c.slice(5)) : 'p/' + encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe>${c.startsWith('reel:') ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(c.slice(5))}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}</div>`).join('')}</div>
       <button class="gnav prev" aria-label="Previous">‹</button><button class="gnav next" aria-label="Next">›</button>
       <div class="dots">${Array.from({ length: n }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>${watchP}`;
   }
