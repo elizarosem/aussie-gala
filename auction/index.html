@@ -173,6 +173,14 @@ body{background:var(--bg)}
 .maph{font-weight:400;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 #map{border:0}
 .how{background:none;border-top:1px solid var(--line);padding:22px 0 0;font-weight:300;color:var(--navy)}
+.item.opened{display:none}
+.detail.pop{animation:none}
+@media(min-width:900px){
+  .detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 44px;align-items:center}
+  .detail .media{grid-column:1}
+  .detail .body{grid-column:2;padding:0 56px 0 0}
+  .detail .media:not(.multi):not(.post){aspect-ratio:4/5;max-height:78vh}
+}
 footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
 </style>
 <section class="grid-wrap" id="gridWrap">
@@ -296,13 +304,16 @@ function drawArc(to) {
 // ===== Detail panel =====
 let current = null, isOpen = false;
 const detailEl = $('detail');
-function placeDetail(id) {   // puts the panel straight after the last card in the clicked card's row
-  const grid = $('grid'), card = grid.querySelector(`.item[data-id="${id}"]`);
+function placeDetail(id) {   // opens the panel in the clicked tile's place: it takes over that tile's row
+  const grid = $('grid');
+  grid.querySelectorAll('.item.opened').forEach(c => c.classList.remove('opened'));
   detailEl.remove();
+  const card = grid.querySelector(`.item[data-id="${id}"]`);
   if (!card) { grid.prepend(detailEl); return; }
-  let last = card, n = card.nextElementSibling;
-  while (n && n.offsetTop === card.offsetTop) { last = n; n = n.nextElementSibling; }
-  last.after(detailEl);
+  let first = card, p = card.previousElementSibling;
+  while (p && p.classList.contains('item') && p.offsetTop === card.offsetTop) { first = p; p = p.previousElementSibling; }
+  first.before(detailEl);
+  card.classList.add('opened');
 }
 
 // Instagram embeds report their real height; size each card (and the panel) to fit it so nothing is cut off.
@@ -323,7 +334,7 @@ window.addEventListener('message', e => {
   if (f) { f.dataset.h = Math.ceil(h); fitMedia(f.closest('.media')); }
 });
 window.addEventListener('resize', () => document.querySelectorAll('.media').forEach(fitMedia));
-function closeDetail() { isOpen = false; detailEl.hidden = true; detailEl.innerHTML = ''; document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', 'false')); }
+function closeDetail() { document.querySelectorAll('.item.opened').forEach(c => c.classList.remove('opened')); isOpen = false; detailEl.hidden = true; detailEl.innerHTML = ''; document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', 'false')); }
 const isGal = it => it.posts && it.posts.length + (it.img ? 1 : 0) > 1;
 function media(it, autoplay) {
   if (isGal(it)) {
@@ -368,7 +379,7 @@ function open(id, fly = true, autoplay = false) {
     gal.onscroll = () => { const k = Math.round(gal.scrollLeft / gal.clientWidth); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
     gal.onkeydown = e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
   }
-  $('closeDetail').onclick = () => { const c = document.querySelector(`.item[data-id="${it.id}"]`); closeDetail(); if (c) c.focus(); };
+  $('closeDetail').onclick = () => { const t = detailEl.getBoundingClientRect().top; closeDetail(); const c = document.querySelector(`.item[data-id="${it.id}"]`); if (c) { window.scrollBy(0, c.getBoundingClientRect().top - t); c.focus({ preventScroll: true }); } };
   $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); if (cat === 'saved') applyFilter(); else renderGrid(); };
   $('share').onclick = async () => { const url = location.href.split('#')[0] + '#' + it.id;
     try { await navigator.clipboard.writeText(url); $('hint').textContent = 'Link copied. Paste it into an email or message to share this prize.'; } catch (e) { $('hint').textContent = url; } };
@@ -415,10 +426,16 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('.chip');
 $('grid').addEventListener('click', e => { const h = e.target.closest('.heart'); if (h) { const id = h.dataset.heart; saved.has(id) ? saved.delete(id) : saved.add(id); persist(); if (cat === 'saved') applyFilter(); else renderGrid(); if (isOpen && current === id) open(id, false); return; }
   if (e.target.closest('#detail')) return;
   const b = e.target.closest('.item'); if (!b) return;
-  const before = b.getBoundingClientRect().top;
-  if (isOpen && current === b.dataset.id) closeDetail(); else open(b.dataset.id);
-  const card = $('grid').querySelector(`.item[data-id="${b.dataset.id}"]`);
-  if (card) window.scrollBy(0, card.getBoundingClientRect().top - before);   // card stays put; the panel opens just below it
+  const from = b.getBoundingClientRect();
+  if (isOpen && current === b.dataset.id) { closeDetail(); return; }
+  open(b.dataset.id);
+  const to = detailEl.getBoundingClientRect();
+  window.scrollBy(0, to.top - from.top);   // the panel opens where the tile was, so your eyes stay put
+  const r = detailEl.getBoundingClientRect();
+  if (!reduce && detailEl.animate) detailEl.animate([
+    { clipPath: `inset(0 ${Math.max(0, r.right - from.right)}px ${Math.max(0, r.height - from.height)}px ${Math.max(0, from.left - r.left)}px)`, opacity: .6 },
+    { clipPath: 'inset(0 0 0 0)', opacity: 1 }
+  ], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
 });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (isOpen && current) placeDetail(current); }, 150); });
 
