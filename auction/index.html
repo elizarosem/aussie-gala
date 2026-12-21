@@ -31,14 +31,19 @@ a{color:inherit}
 .count b{display:block;font-size:40px;font-weight:500;line-height:1;color:var(--navy)}
 .count span{font-size:15px;color:var(--mute)}
 </style>
-<header class="hero"><div class="in">
-  <div>
-    <div class="tag">Two Harbors, One Horizon</div>
-    <h1>Where will your bid take you?</h1>
-    <p>AACC 51st Australian Gala &amp; Innovation Awards · Saturday 6 February 2027 · The Westin St. Francis, San Francisco</p>
+<header class="hx">
+  <div class="hx-media">
+    <figure class="hx-a"><img src="img/passage-sail.jpg" alt="A sailboat passing under the Golden Gate Bridge"><figcaption>San Francisco</figcaption></figure>
+    <figure class="hx-b"><img src="img/bridgeclimb-silhouette.jpg" alt="Climbers on the arch of the Sydney Harbour Bridge"><figcaption>Sydney</figcaption></figure>
   </div>
-  <div class="count"><b id="days">–</b><span>days until bidding opens at the gala</span></div>
-</div></header>
+  <div class="hx-text">
+    <div class="hx-kick">AACC · 51st Australian Gala &amp; Innovation Awards · The Auction</div>
+    <div class="hx-tag">Two Harbors, One Horizon</div>
+    <h1>Where will your bid take you?</h1>
+    <div class="hx-meta"><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span><span><b id="days">–</b> days to go</span></div>
+  </div>
+</header>
+
 
 <style>
 .bar{position:sticky;top:0;z-index:600;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
@@ -200,6 +205,7 @@ footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
 
 
 
+<div class="bigmark" aria-hidden="true">Two Harbors,<br>One Horizon</div>
 <footer><span class="sign">Thank you to our generous donors</span>Australian American Chamber of Commerce</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -399,17 +405,21 @@ function open(id, fly = true, autoplay = false) {
 
 // ===== Grid & filters =====
 let cat = 'all';
+const FEATURE = ['sailgp', 'rosewood', 'armadillo', 'kendone'];
+const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
 function renderGrid() {
+  document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
   $('gridTitle').textContent = CATS.find(c => c[0] === cat)[1] + ` (${list.length})`;
-  $('grid').innerHTML = list.map(it => `<article class="item" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
-    <div class="sw${it.fit === 'contain' ? ' contain' : ''}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : `background:color-mix(in srgb, ${it.col} 12%, #f5f1ea);display:flex;align-items:flex-end;padding:18px;font-size:15px;color:var(--mute)`}"></div>
+  $('grid').innerHTML = list.map(it => `<article class="item${FEATURE.includes(it.id) ? ' feat' : ''}${it.img ? '' : ' noimg'}" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
+    <div class="ph"><div class="sw${it.fit === 'contain' ? ' contain' : ''}${it.img ? '' : ' noimg'}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : ''}">${it.img ? '' : `<div class="ty"><span class="ty-n">No. ${lot(it)}</span><span class="ty-p">${esc(it.place)}</span><span class="ty-s">Photograph to come</span></div>`}</div></div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
-    <div class="tx"><div class="lab">${esc(it.place)}</div><h3>${esc(it.name)}</h3><div class="hook">${esc(it.hook)}</div><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
+    <div class="tx"><div class="lab"><span class="lot">Lot ${lot(it)} · </span>${esc(it.place)}</div><h3>${esc(it.name)}</h3><div class="hook">${esc(it.hook)}</div><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
     <button class="view" aria-label="View prize: ${esc(it.name)}">View prize</button></div></article>`).join('')
     || '<p>Nothing here yet. Tap ♡ on any prize to add it to your shortlist.</p>';
   $('grid').append(detailEl);
   if (isOpen && current) placeDetail(current);
+  if (window.fadeObs) document.querySelectorAll('.item').forEach(el => fadeObs.observe(el));
 }
 $('chips').innerHTML = CATS.map(([k, l]) => `<button class="chip" data-c="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
 const inCat = it => cat === 'all' || (cat === 'saved' ? saved.has(it.id) : it.cat === cat);
@@ -449,5 +459,84 @@ if (ITEMS.some(i => i.id === start)) { open(start); setTimeout(() => detailEl.sc
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && ITEMS.some(i => i.id === h)) open(h); });
 }
 </script>
+<style>
+/* ===== Preview: design options ===== */
+/* opening */
+.hx{position:relative;color:#fff;background:var(--navy)}
+.hx-media{display:grid;grid-template-columns:1fr 1fr;height:min(92vh,860px)}
+.hx-media figure{margin:0;position:relative;overflow:hidden}
+.hx-media img{width:100%;height:100%;object-fit:cover;display:block}
+.hx-media figcaption{position:absolute;top:22px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.hx-a figcaption{left:24px}.hx-b figcaption{right:24px}
+.hx-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,24,.15) 0%,rgba(10,14,24,0) 35%,rgba(10,14,24,.7) 100%);pointer-events:none}
+.hx-text{position:absolute;left:0;right:0;bottom:0;padding:0 max(20px,calc((100vw - 1180px)/2)) 46px;z-index:2}
+.hx-kick{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+.hx-tag{font-family:Caveat,cursive;color:#e6c77a;font-size:30px;margin:14px 0 2px}
+.hx h1{font-weight:300;font-size:clamp(44px,8.4vw,124px);line-height:.98;letter-spacing:-.035em;max-width:11ch;margin:0}
+.hx-meta{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.35);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.hx-meta b{font-weight:400}
+/* one full-bleed photo */
+.op-full .hx-media{grid-template-columns:1fr}.op-full .hx-b{display:none}.op-full .hx-a figcaption{display:none}
+/* huge editorial type */
+.op-type .hx{background:var(--bg);color:var(--navy)}
+.op-type .hx-media{display:none}
+.op-type .hx-text{position:static;padding-top:clamp(70px,12vh,140px);padding-bottom:56px}
+.op-type .hx h1{font-size:clamp(56px,11.5vw,176px);max-width:none}
+.op-type .hx-tag{color:var(--gold)}
+.op-type .hx-meta{border-top-color:var(--line);color:var(--mute)}
+.intro{max-width:1180px;margin:0 auto;padding:64px 20px 8px}
+.intro p{max-width:34ch;font-size:clamp(22px,2.6vw,30px);font-weight:300;line-height:1.35;margin:0;color:var(--navy)}
+@media(max-width:700px){.hx-media{height:78vh}.hx-text{padding-bottom:30px}.hx-meta{gap:6px 18px;font-size:11px}}
+
+/* grid: photo wrapper + slow zoom */
+.item .ph{overflow:hidden;position:relative}
+.item .sw{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.g-nobtn .item:hover .sw{transform:scale(1.04)}
+.item:hover .sw{opacity:1}
+/* mixed sizes */
+@media(min-width:700px){
+  .g-mixed.all-view .item.feat{grid-column:span 2}
+  .g-mixed.all-view .item.feat .sw{aspect-ratio:168/100}
+}
+/* lot numbers */
+.item .lot{display:none}
+.g-lots .item .lot{display:inline}
+/* no buttons */
+.g-nobtn .item .view{display:none}
+.g-nobtn .item .tx{gap:4px}
+/* typographic placeholders */
+.ty{display:none}
+.g-typo .item .sw.noimg{background:#e9e2d5;display:flex}
+.g-typo .ty{display:flex;flex-direction:column;justify-content:space-between;width:100%;padding:26px;color:var(--navy)}
+.ty-n{font-size:clamp(40px,5vw,72px);font-weight:300;letter-spacing:-.03em;line-height:1}
+.ty-p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-top:auto}
+.ty-s{font-size:12px;color:var(--mute);margin-top:6px;font-weight:300}
+/* darker, richer palette */
+.d-ink{--navy:#151922;--bg:#efe8dc;--line:#d6c9ae;--mute:#6f6a60;--gold:#a8823a}
+.d-ink .bar{background:rgba(239,232,220,.96)}
+.d-ink.g-typo .item .sw.noimg{background:#e4dac8}
+/* fine outline heart */
+.d-heart .item .heart{background:none;color:#fff;font-size:24px;text-shadow:0 1px 8px rgba(0,0,0,.45);width:44px;height:44px}
+.d-heart .item.noimg .heart{color:var(--navy);text-shadow:none}
+.d-heart .item .heart[aria-pressed=true]{color:#fff}
+.d-heart .item.noimg .heart[aria-pressed=true]{color:var(--navy)}
+/* fade-in */
+.d-fade .item{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.d-fade .item.in{opacity:1;transform:none}
+/* big wordmark footer */
+.bigmark{display:none}
+.d-footer .bigmark{display:block;max-width:1180px;margin:60px auto 0;padding:0 20px;font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95;color:var(--navy)}
+
+
+#lab{position:fixed;left:14px;bottom:14px;z-index:2000;background:#fff;color:#151922;border:1px solid #d6c9ae;width:min(330px,calc(100vw - 28px));font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+#lab summary{padding:12px 16px;cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between}
+#lab summary::after{content:"＋"}#lab[open] summary::after{content:"－"}
+#lab .bd{padding:0 16px 14px;max-height:60vh;overflow:auto}
+#lab h4{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#6f6a60;margin:12px 0 6px;font-weight:500}
+#lab label{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+#lab input{width:18px;height:18px;accent-color:#151922}
+#lab .note{font-size:12px;color:#6f6a60;margin-top:10px}
+</style>
+<script>document.body.classList.add('op-split','g-mixed','d-footer');</script>
 </body>
 </html>
