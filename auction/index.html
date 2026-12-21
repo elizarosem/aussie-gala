@@ -65,6 +65,9 @@ a{color:inherit}
 .media.post{height:min(70vh,600px)}
 .media.reel iframe{left:50%;transform:translateX(-50%);max-width:420px}
 .media .tile{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--cream);font-weight:700;font-size:clamp(22px,4vw,32px);line-height:1.1}
+.media .watch{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;white-space:nowrap;background:rgba(255,255,255,.95);color:var(--navy);text-decoration:none;font-weight:500;font-size:17px;padding:13px 22px;border-radius:999px;box-shadow:0 4px 18px rgba(13,27,62,.22)}
+.media .watch span{font-size:13px}
+@media(max-width:420px){.media .watch{font-size:15px;padding:11px 16px}}
 .media .tile small{display:block;font-family:Caveat,cursive;font-weight:600;color:var(--gold);font-size:26px;margin-top:8px}
 .body{padding:24px 26px 26px;max-width:760px}
 .kicker{font-size:15px;color:var(--mute)}
@@ -233,10 +236,10 @@ function placeDetail(id) {   // puts the panel straight after the last card in t
 function closeDetail() { isOpen = false; detailEl.hidden = true; detailEl.innerHTML = ''; document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', 'false')); }
 function media(it, autoplay) {
   if (it.post) return `<iframe src="https://www.instagram.com/p/${encodeURIComponent(it.post)}/embed/" title="${esc(it.name)} on Instagram" loading="lazy" scrolling="no"></iframe>`;
-  if (it.reel) return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/embed/" title="${esc(it.name)} on Instagram" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" scrolling="no"></iframe>`;
   if (it.video) return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.video)}?rel=0&playsinline=1${autoplay ? '&autoplay=1&mute=1' : ''}" title="${esc(it.name)} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   const bg = it.img ? `background:url('${esc(it.img)}') center/cover` : `background:linear-gradient(135deg,${it.col},#0d1b3e)`;
-  return `<div class="tile" style="${bg}">${it.img ? '' : `<div>${esc(it.name)}<small>${esc(it.place)}</small></div>`}</div>`;
+  const watch = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch the video on Instagram</a>` : '';
+  return `<div class="tile" style="${bg}">${it.img ? '' : `<div>${esc(it.name)}<small>${esc(it.place)}</small></div>`}</div>${watch}`;
 }
 function open(id, fly = true, autoplay = false) {
   const it = ITEMS.find(x => x.id === id) || ITEMS[0];
@@ -244,11 +247,11 @@ function open(id, fly = true, autoplay = false) {
   const isSaved = saved.has(it.id);
   placeDetail(it.id); detailEl.hidden = false; isOpen = true;
   detailEl.classList.remove('pop'); void detailEl.offsetWidth; detailEl.classList.add('pop');
-  detailEl.innerHTML = `<button class="x" id="closeDetail" aria-label="Close">×</button><div class="media${it.reel ? ' reel' : it.post ? ' reel post' : ''}">${media(it, autoplay)}</div><div class="body">
+  detailEl.innerHTML = `<button class="x" id="closeDetail" aria-label="Close">×</button><div class="media${it.post ? ' reel post' : ''}">${media(it, autoplay)}</div><div class="body">
     <div class="kicker">${esc(it.place)}</div><h2>${esc(it.name)}</h2>
     <p><b>${esc(it.hook)}</b> ${esc(it.desc)}</p>
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
-    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
+    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
   $('closeDetail').onclick = () => { const c = document.querySelector(`.item[data-id="${it.id}"]`); closeDetail(); if (c) c.focus(); };
   $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); if (cat === 'saved') applyFilter(); else renderGrid(); };
