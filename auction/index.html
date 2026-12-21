@@ -139,7 +139,9 @@ body{background:var(--bg)}
 .grid-wrap{padding:16px 20px 24px}
 #gridTitle{font-weight:400;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 0 22px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:56px 36px}
-@media(min-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}}
+@media(min-width:1100px){.grid{gap:56px 36px}}
+@media(min-width:440px) and (max-width:699px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 18px}.item h3{font-size:18px}.item .view{padding:0 16px}}
 .item{background:none;border:0;overflow:visible}
 .item[aria-current=true]{outline:0}
 .item[aria-current=true] .sw{outline:1px solid var(--navy);outline-offset:6px}
