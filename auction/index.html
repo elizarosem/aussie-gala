@@ -408,7 +408,7 @@ const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
-  $('gridTitle').innerHTML = esc(CATS.find(c => c[0] === cat)[1]) + ` (${list.length})<span class="hintv">Click to view</span>`;
+  $('gridTitle').innerHTML = esc(CATS.find(c => c[0] === cat)[1]) + ` (${list.length})<span class="hintv">Click to view, share and save</span><span class="hintv">Bid on the night</span>`;
   $('grid').innerHTML = list.map(it => `<article class="item${FEATURE.includes(it.id) ? ' feat' : ''}${it.img ? '' : ' noimg'}" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
     <div class="ph"><div class="sw${it.fit === 'contain' ? ' contain' : ''}${it.img ? '' : ' noimg'}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : ''}">${it.img ? '' : `<div class="ty"><span class="ty-n">No. ${lot(it)}</span><span class="ty-p">${esc(it.place)}</span><span class="ty-s">Photograph to come</span></div>`}</div></div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
@@ -525,7 +525,8 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 .item .heart{z-index:2}
 .item .view{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;border:0;padding:0;min-height:0}
 .item .view:focus-visible{opacity:1;background:transparent;outline:2px solid var(--navy);outline-offset:4px;color:transparent}
-#gridTitle .hintv{margin-left:22px;padding-left:22px;border-left:1px solid var(--line)}
+#gridTitle .hintv{display:inline-block;margin-left:22px;padding-left:22px;border-left:1px solid var(--line)}
+@media(max-width:600px){#gridTitle .hintv{display:block;margin:8px 0 0;padding:0;border:0}}
 .bigmark{display:none}
 .d-footer .bigmark{display:block;max-width:1180px;margin:60px auto 0;padding:0 20px;font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95;color:var(--navy)}
 
