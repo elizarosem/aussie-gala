@@ -45,7 +45,6 @@ a{color:inherit}
 .bar .in{max-width:1180px;margin:0 auto;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 14px}
 .chip{flex:none;border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:0 16px;min-height:44px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--navy);color:var(--cream)}
-.tour{flex:none;margin-left:auto;background:var(--gold);color:var(--navy);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-weight:700}
 </style>
 <nav class="bar" aria-label="Filter prizes"><div class="in" id="chips"></div></nav>
 
@@ -266,7 +265,7 @@ function renderGrid() {
   $('grid').append(detailEl);
   if (isOpen && current) placeDetail(current);
 }
-$('chips').innerHTML = CATS.map(([k, l]) => `<button class="chip" data-c="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('') + '<button class="tour" id="tour">▶ Take the tour</button>';
+$('chips').innerHTML = CATS.map(([k, l]) => `<button class="chip" data-c="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
 const inCat = it => cat === 'all' || (cat === 'saved' ? saved.has(it.id) : it.cat === cat);
 function applyFilter() {   // filters the map pins and the prize list, then shows the first matching prize
   const list = ITEMS.filter(inCat);
@@ -278,25 +277,15 @@ function applyFilter() {   // filters the map pins and the prize list, then show
   const pts = [GALA, ...list.filter(it => it.loc).map(it => it.loc)];
   if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), {padding: [40, 40], maxZoom: 9});
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; stopTour(); cat = b.dataset.c;
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c;
   document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); applyFilter(); });
-$('grid').addEventListener('click', e => { const b = e.target.closest('.item'); if (!b) return; stopTour();
+$('grid').addEventListener('click', e => { const b = e.target.closest('.item'); if (!b) return;
   const before = b.getBoundingClientRect().top;
   if (isOpen && current === b.dataset.id) closeDetail(); else open(b.dataset.id);
   const card = $('grid').querySelector(`.item[data-id="${b.dataset.id}"]`);
   if (card) window.scrollBy(0, card.getBoundingClientRect().top - before);   // card stays put; the panel opens just below it
 });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (isOpen && current) placeDetail(current); }, 150); });
-
-// ===== Tour =====
-let tourTimer = null, tourIdx = 0;
-function stopTour() { if (tourTimer) { clearInterval(tourTimer); tourTimer = null; $('tour').textContent = '▶ Take the tour'; } }
-$('tour').addEventListener('click', () => {
-  if (tourTimer) return stopTour();
-  $('tour').textContent = '■ Stop tour';
-  const step = () => { const it = ITEMS[tourIdx % ITEMS.length]; if (!inCat(it)) { cat = 'all'; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.c === 'all')); applyFilter(); } open(it.id, true, true); detailEl.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); tourIdx++; };
-  step(); tourTimer = setInterval(step, 9000);
-});
 
 renderGrid();
 const start = location.hash.slice(1);
