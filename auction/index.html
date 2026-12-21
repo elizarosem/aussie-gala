@@ -50,9 +50,11 @@ a{color:inherit}
 <nav class="bar" aria-label="Filter prizes"><div class="in" id="chips"></div></nav>
 
 <style>
-.stage{max-width:1180px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
-#map{height:min(36vh,320px);border-radius:16px;border:1px solid var(--line);position:sticky;top:76px;background:#dfe7ea}
-@media(max-width:860px){.stage{grid-template-columns:1fr}#map{position:relative;top:0;height:22vh;min-height:170px}}
+.stage{max-width:900px;margin:0 auto;padding:4px 14px 20px;display:flex;flex-direction:column;gap:14px}
+.maph{font-size:22px;margin:10px 0 -4px}
+#map{width:100%;aspect-ratio:12/5;height:auto;border-radius:16px;border:1px solid var(--line);background:#dfe7ea}
+#detail{scroll-margin-top:72px}
+@media(max-width:600px){#map{aspect-ratio:2/1}}
 .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .media{aspect-ratio:16/9;background:var(--navy);position:relative}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -74,13 +76,8 @@ a{color:inherit}
 .acts .on{background:var(--gold);border-color:var(--gold)}
 .hint{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
-<main class="stage">
-  <div id="map" role="region" aria-label="Map of prize destinations"></div>
-  <article class="detail" id="detail" aria-live="polite"></article>
-</main>
-
 <style>
-.grid-wrap{max-width:1180px;margin:0 auto;padding:4px 14px 30px}
+.grid-wrap{max-width:1180px;margin:0 auto;padding:4px 14px 10px}
 .grid-wrap h2{font-size:24px;margin:10px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:inherit;display:flex;flex-direction:column}
@@ -90,7 +87,7 @@ a{color:inherit}
 .item h3{font-size:17px;margin-bottom:4px}
 .item .m{font-size:13px;color:var(--mute)}
 .item .heart{float:right;color:var(--gold);font-size:18px}
-.how{margin-top:20px;background:var(--navy);color:var(--cream);border-radius:14px;padding:16px 18px}
+.how{margin-top:6px;background:var(--navy);color:var(--cream);border-radius:14px;padding:16px 18px}
 .how b{color:var(--gold)}
 footer{text-align:center;padding:10px 16px 36px;color:var(--mute);font-size:14px}
 footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display:block}
@@ -101,8 +98,18 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 <section class="grid-wrap" id="gridWrap">
   <h2 id="gridTitle">All prizes</h2>
   <div class="grid" id="grid"></div>
-  <div class="how"><b>How to bid:</b> prizes are auctioned on the night of the gala, through the silent auction tables and the live auction. Tap the heart on anything you love to build your shortlist on this device, and come ready to bid.</div>
+
 </section>
+
+<main class="stage">
+  <article class="detail" id="detail" aria-live="polite"></article>
+  <h2 class="maph">Where your bid takes you</h2>
+  <div id="map" role="region" aria-label="Map of prize destinations"></div>
+  <div class="how"><b>How to bid:</b> prizes are auctioned on the night of the gala, through the silent auction tables and the live auction. Tap the heart on anything you love to build your shortlist on this device, and come ready to bid.</div>
+</main>
+
+
+
 <footer><span class="sign">Thank you to our generous donors</span>Australian American Chamber of Commerce</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -189,7 +196,7 @@ L.tileLayer(MAPBOX_TOKEN
 const star = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#c9a227" stroke="#0d1b3e" stroke-width="1.4"/></svg>';
 L.marker(GALA, {icon: L.divIcon({html: star, className: '', iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 1000}).bindTooltip('The gala: Westin St. Francis').addTo(map);
 const pins = {};
-for (const it of ITEMS) if (it.loc) pins[it.id] = L.circleMarker(it.loc, {radius: 9, color: '#fff', weight: 2.5, fillColor: it.col, fillOpacity: 1}).bindTooltip(it.name).on('click', () => open(it.id, true)).addTo(map);
+for (const it of ITEMS) if (it.loc) pins[it.id] = L.circleMarker(it.loc, {radius: 9, color: '#fff', weight: 2.5, fillColor: it.col, fillOpacity: 1}).bindTooltip(it.name).on('click', () => { open(it.id, true); $('detail').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); }).addTo(map);
 let arc = null;
 function drawArc(to) {
   if (arc) map.removeLayer(arc);
@@ -257,7 +264,7 @@ function applyFilter() {   // filters the map pins and the prize list, then show
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; stopTour(); cat = b.dataset.c;
   document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); applyFilter(); });
 $('grid').addEventListener('click', e => { const b = e.target.closest('.item'); if (!b) return; stopTour(); open(b.dataset.id);
-  if (matchMedia('(max-width:860px)').matches) $('map').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
+  $('detail').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); });
 
 // ===== Tour =====
 let tourTimer = null, tourIdx = 0;
