@@ -33,7 +33,7 @@ a{color:inherit}
 </style>
 <header class="hero"><div class="in">
   <div>
-    <div class="tag">The Aussie Gala auction</div>
+    <div class="tag">Two Harbors, One Horizon</div>
     <h1>Where will your bid take you?</h1>
     <p>AACC 51st Australian Gala &amp; Innovation Awards · Saturday 6 February 2027 · The Westin St. Francis, San Francisco</p>
   </div>
@@ -390,7 +390,7 @@ function renderGrid() {
   const list = ITEMS.filter(inCat);
   $('gridTitle').textContent = CATS.find(c => c[0] === cat)[1] + ` (${list.length})`;
   $('grid').innerHTML = list.map(it => `<article class="item" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
-    <div class="sw${it.fit === 'contain' ? ' contain' : ''}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : `background:color-mix(in srgb, ${it.col} 12%, #f5f1ea);display:flex;align-items:flex-end;padding:18px;font-size:15px;color:var(--mute)`}">${it.img ? '' : esc(it.place)}</div>
+    <div class="sw${it.fit === 'contain' ? ' contain' : ''}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : `background:color-mix(in srgb, ${it.col} 12%, #f5f1ea);display:flex;align-items:flex-end;padding:18px;font-size:15px;color:var(--mute)`}"></div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
     <div class="tx"><div class="lab">${esc(it.place)}</div><h3>${esc(it.name)}</h3><div class="hook">${esc(it.hook)}</div><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
     <button class="view" aria-label="View prize: ${esc(it.name)}">View prize</button></div></article>`).join('')
