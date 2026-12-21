@@ -37,10 +37,8 @@ a{color:inherit}
     <figure class="hx-b"><img src="img/bridgeclimb-silhouette.jpg" alt="Climbers on the arch of the Sydney Harbour Bridge"><figcaption>Sydney</figcaption></figure>
   </div>
   <div class="hx-text">
-    <div class="hx-kick">AACC · 51st Australian Gala &amp; Innovation Awards · The Auction</div>
-    <div class="hx-tag">Two Harbors, One Horizon</div>
     <h1>Where will your bid take you?</h1>
-    <div class="hx-meta"><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span><span><b id="days">–</b> days to go</span></div>
+    <div class="hx-meta"><span>51st Australian Gala</span><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span><span><b id="days">–</b> days to go</span></div>
   </div>
 </header>
 
@@ -553,6 +551,10 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 .bigmark{max-width:1240px!important;padding:0 clamp(20px,5vw,64px)!important;margin-top:96px!important}
 footer{margin:0 clamp(20px,5vw,64px)!important;padding:36px 0 56px!important}
 .detail{padding:48px 0!important}
+
+.grid{--g:48px;container-type:inline-size}
+@media(min-width:700px){.grid{gap:96px var(--g)} .grid .item .sw{aspect-ratio:auto;height:calc((100cqw - 2 * var(--g)) / 3 * 1.25)}}
+@media(min-width:1100px){.grid{--g:64px;gap:120px var(--g)}}
 </style>
 <script>document.body.classList.add('op-split','g-mixed','d-footer');</script>
 </body>
