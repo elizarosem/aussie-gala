@@ -8,7 +8,7 @@
 <meta name="description" content="Interactive auction catalogue for the AACC 51st Australian Gala & Innovation Awards: explore every prize on a map, watch videos, shortlist favourites and share items.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0d1b3e;--gold:#b8922a;--cream:#f7f3ea;--card:#ffffff;--line:#e9e3d6;--mute:#5b6478;--soft:#f2efe8}
 *{box-sizing:border-box;min-width:0}
@@ -497,7 +497,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 /* mixed sizes */
 @media(min-width:700px){
   .g-mixed.all-view .item.feat{grid-column:span 2}
-  .g-mixed.all-view .item.feat .sw{aspect-ratio:8/5}
+  .g-mixed.all-view .item.feat .sw{aspect-ratio:168/100}
 }
 /* lot numbers */
 .item .lot{display:none}
@@ -538,7 +538,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 #lab input{width:18px;height:18px;accent-color:#151922}
 #lab .note{font-size:12px;color:#6f6a60;margin-top:10px}
 </style>
-<details id="lab" open><summary>Design options (preview only)</summary><div class="bd">
+<details id="lab"><summary>Design options (preview only)</summary><div class="bd">
 <h4>Opening</h4>
 <label><input type="radio" name="op" value="op-split" checked> Split harbour hero</label>
 <label><input type="radio" name="op" value="op-full"> One full-bleed photo</label>
