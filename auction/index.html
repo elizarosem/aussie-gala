@@ -75,7 +75,8 @@ a{color:inherit}
 .gal .pg img.cover{position:absolute;top:0;bottom:34px;left:50%;transform:translateX(-50%);width:calc(100% - 110px);max-width:560px;height:calc(100% - 34px);object-fit:contain}
 .media.multi .gnav{display:block;background:var(--navy);color:#fff}
 .media.multi .dots{top:auto;bottom:10px}.media.multi .dots i{background:#d8d2c4}.media.multi .dots i.on{background:var(--navy)}
-.media.multi .watch{display:none}
+.media.multi > .watch{display:none}
+.gal .pg .watch{top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:2}
 .gnav.prev{left:12px}.gnav.next{right:12px}
 @media(hover:none){.gnav{display:none}}
 .dots{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
@@ -274,7 +275,7 @@ function media(it, autoplay) {
     const watchP = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch the video on Instagram</a>` : '';
     const n = it.posts.length + (it.img ? 1 : 0);
     const first = it.img ? `<div class="pg"><img class="cover" src="${esc(it.cover || it.img)}" alt="${esc(it.name)}"></div>` : '';
-    return `<div class="gal posts">${first}${it.posts.map((c, i) => `<div class="pg"><iframe src="https://www.instagram.com/${c.startsWith('reel:') ? 'reel/' + encodeURIComponent(c.slice(5)) : 'p/' + encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe></div>`).join('')}</div>
+    return `<div class="gal posts">${first}${it.posts.map((c, i) => `<div class="pg"><iframe src="https://www.instagram.com/${c.startsWith('reel:') ? 'reel/' + encodeURIComponent(c.slice(5)) : 'p/' + encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe>${c.startsWith('reel:') ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(c.slice(5))}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}</div>`).join('')}</div>
       <button class="gnav prev" aria-label="Previous">‹</button><button class="gnav next" aria-label="Next">›</button>
       <div class="dots">${Array.from({ length: n }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>${watchP}`;
   }
@@ -301,7 +302,7 @@ function open(id, fly = true, autoplay = false) {
     <div class="kicker">${esc(it.place)}</div><h2>${esc(it.name)}</h2>
     <p><b>${esc(it.hook)}</b> ${esc(it.desc)}</p>
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
-    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${isGal(it) && it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener" class="lnk">▶ ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
+    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${isGal(it) && it.reel && !it.posts.some(c => c.startsWith('reel:')) ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener" class="lnk">▶ ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
   fitMedia(detailEl.querySelector('.media'));
   const gal = detailEl.querySelector('.gal');
