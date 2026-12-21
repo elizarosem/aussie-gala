@@ -408,7 +408,7 @@ const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
-  $('gridTitle').innerHTML = esc(CATS.find(c => c[0] === cat)[1]) + ` (${list.length})<span class="hintv">Click to view, share and save</span><span class="hintv">Bid on the night</span>`;
+  $('gridTitle').innerHTML = esc(CATS.find(c => c[0] === cat)[1]) + ` (${list.length})<span class="hintv">Click to view</span><span class="hintv">Bid on the night</span>`;
   $('grid').innerHTML = list.map(it => `<article class="item${FEATURE.includes(it.id) ? ' feat' : ''}${it.img ? '' : ' noimg'}" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
     <div class="ph"><div class="sw${it.fit === 'contain' ? ' contain' : ''}${it.img ? '' : ' noimg'}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : ''}">${it.img ? '' : `<div class="ty"><span class="ty-n">No. ${lot(it)}</span><span class="ty-p">${esc(it.place)}</span><span class="ty-s">Photograph to come</span></div>`}</div></div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
