@@ -18,6 +18,61 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Cleaner look: stone background, square corners, no boxes, hairline dividers, quieter type */
+:root{--bg:#f5f1ea;--line:#ddd5c7;--mute:#6b6f7a}
+body{background:var(--bg)}
+*:not(.dots i):not(.dots){border-radius:0!important}
+.hero{background:transparent;border-bottom:1px solid var(--line);padding:48px 20px 34px}
+.hero h1{font-weight:400}
+.hero p,.count span{color:var(--mute)}
+.count b{font-weight:400}
+/* flat filter bar */
+.bar{background:rgba(245,241,234,.96);border-bottom:1px solid var(--line)}
+.bar .in{gap:30px;padding:0 20px}
+.chip{background:none!important;color:var(--mute);padding:0;min-height:56px;font-weight:400;border-bottom:2px solid transparent!important;letter-spacing:.01em}
+.chip:hover{color:var(--navy)}
+.chip[aria-pressed=true]{color:var(--navy)!important;border-bottom-color:var(--navy)!important}
+/* tiles: photo on the page, text beneath, no card */
+.grid-wrap{padding:16px 20px 24px}
+.grid-wrap h2{font-weight:400;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 0 22px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:56px 36px}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+.item{background:none;border:0;overflow:visible}
+.item[aria-current=true]{outline:0}
+.item[aria-current=true] .sw{outline:1px solid var(--navy);outline-offset:6px}
+.item .sw{height:auto;aspect-ratio:4/5;background-color:#ebe5da;background-position:center;background-size:cover;background-repeat:no-repeat;transition:opacity .3s}
+.item .sw.contain{background-size:contain;background-color:#ebe5da;background-origin:content-box;padding:28px}
+.item:hover .sw{opacity:.92}
+.item .tx{padding:18px 0 0;gap:6px}
+.item .lab{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.item h3{font-size:21px;font-weight:400;line-height:1.3}
+.item .hook{font-size:16px;color:var(--mute);font-weight:300}
+.item .val{font-size:15px;font-weight:400;color:var(--navy);margin-top:4px}
+.item .view{margin-top:12px;border:1px solid var(--navy);font-weight:400;min-height:44px;padding:0 22px}
+.item .view:hover{background:var(--navy);color:#fff}
+.item .heart{background:rgba(245,241,234,.92);width:42px;height:42px;font-size:20px}
+/* prize panel: no box, hairlines above and below */
+.detail{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;padding:28px 0}
+.media,.media.reel,.gal.posts{background:transparent}
+.media.multi .dots i{background:#cfc6b6}
+#detail .x{top:36px;right:0;background:var(--navy)}
+.body{padding:26px 0 6px}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.body h2{font-weight:400}
+.body p{font-weight:300}
+.body p b{font-weight:500}
+.facts span{background:none;border:1px solid var(--line);font-size:15px}
+.facts .val{background:none;color:var(--navy);border-color:var(--navy);font-weight:400}
+.acts .main{border-width:1px;font-weight:400}
+.media .watch,.gnav{box-shadow:none}
+/* map and how-to-bid: hairlines, no boxes */
+.stage{border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+.maph{font-weight:400;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#map{border:0}
+.how{background:none;border-top:1px solid var(--line);padding:22px 0 0;font-weight:300;color:var(--navy)}
+footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
+</style>
 </head>
 <body>
 
@@ -160,7 +215,7 @@ const ITEMS = [
   { id: 'bridge', cat: 'experience', name: 'Sydney Harbour BridgeClimb for two', place: 'Sydney, Australia', loc: [-33.8523, -208.7892],
     hook: 'Stand on top of Sydney\'s most famous view.',
     desc: 'Two adult BridgeClimb Summit or Summit Insider day climbs to the top of the Sydney Harbour Bridge, with 360° views over the Harbour and the Opera House. Valid until 2 February 2028, excluding 25 December 2027 to 3 January 2028. Not valid for dawn, twilight or special event climbs.',
-    value: '$500', donor: 'BridgeClimb Sydney', reel: 'DbMLNeoD0HV', img: 'img/bridgeclimb.jpg', col: '#a8811a' },
+    value: '$500', donor: 'BridgeClimb Sydney', reel: 'DbMLNeoD0HV', img: 'img/bridgeclimb.jpg', tile: 'img/bridgeclimb-full.jpg', col: '#a8811a' },
   { id: 'healdsburg', cat: 'experience', name: 'Healdsburg Wine & Food Experience: Grand Tasting', place: 'Healdsburg, Sonoma County', loc: [38.6102, -122.8694],
     hook: 'A day of Sonoma\'s best wine and food.',
     desc: 'Two tickets to the Grand Tasting at the Healdsburg Wine & Food Experience, a four-day celebration each May of Sonoma County\'s farmers, growers, winemakers and chefs, with acclaimed wines from around the world.',
@@ -196,7 +251,7 @@ const ITEMS = [
   { id: 'kendone', cat: 'aussie', name: 'Ken Done signed print: "Summer from the Verandah"', place: 'From Sydney, Australia', loc: [-33.8592, -208.7913],
     hook: 'Sydney Harbour summer, in Ken Done\'s joyful colour.',
     desc: 'A limited edition silkscreen print of "Summer from the Verandah" (1993) by Ken Done, from an edition of 99 and hand signed by the artist. Printed on paper, 50 × 70 cm (about 20 × 28 in), unframed.',
-    value: 'A$550', donor: 'Ken Done Gallery', reel: 'CuWJ7_DgTcv', watchLabel: 'Watch Ken painting in his studio', img: 'img/kendone.jpg', cover: 'img/kendone-full.jpg', posts: ['reel:CuWJ7_DgTcv'], col: '#d1495b' },
+    value: 'A$550', donor: 'Ken Done Gallery', reel: 'CuWJ7_DgTcv', watchLabel: 'Watch Ken painting in his studio', img: 'img/kendone.jpg', fit: 'contain', cover: 'img/kendone-full.jpg', posts: ['reel:CuWJ7_DgTcv'], col: '#d1495b' },
   { id: 'nrl', cat: 'experience', name: 'NRL Las Vegas: two tickets', place: 'Allegiant Stadium, Las Vegas', loc: [36.0909, -115.1833],
     hook: 'Rugby league\'s season opener takes over Vegas.',
     desc: 'Two tickets to Rugby League Las Vegas at Allegiant Stadium on Saturday 27 February 2027, when the NRL season kicks off with Melbourne Storm v Wests Tigers and Parramatta Eels v Gold Coast Titans. The winner will need to be free to travel to Las Vegas that weekend.',
@@ -335,9 +390,9 @@ function renderGrid() {
   const list = ITEMS.filter(inCat);
   $('gridTitle').textContent = CATS.find(c => c[0] === cat)[1] + ` (${list.length})`;
   $('grid').innerHTML = list.map(it => `<article class="item" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
-    <div class="sw" style="${it.img ? `background-image:url('${esc(it.img)}')` : `background:color-mix(in srgb, ${it.col} 14%, #fff)`}">${it.img ? '' : esc(it.place)}</div>
+    <div class="sw${it.fit === 'contain' ? ' contain' : ''}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : `background:color-mix(in srgb, ${it.col} 12%, #f5f1ea);display:flex;align-items:flex-end;padding:18px;font-size:15px;color:var(--mute)`}">${it.img ? '' : esc(it.place)}</div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
-    <div class="tx"><h3>${esc(it.name)}</h3><div class="hook">${esc(it.hook)}</div><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
+    <div class="tx"><div class="lab">${esc(it.place)}</div><h3>${esc(it.name)}</h3><div class="hook">${esc(it.hook)}</div><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
     <button class="view" aria-label="View prize: ${esc(it.name)}">View prize</button></div></article>`).join('')
     || '<p>Nothing here yet. Tap ♡ on any prize to add it to your shortlist.</p>';
   $('grid').append(detailEl);
