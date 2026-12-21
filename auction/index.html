@@ -98,7 +98,7 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 .arc{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-28}}
 </style>
-<section class="grid-wrap">
+<section class="grid-wrap" id="gridWrap">
   <h2 id="gridTitle">All prizes</h2>
   <div class="grid" id="grid"></div>
   <div class="how"><b>How to bid:</b> prizes are auctioned on the night of the gala, through the silent auction tables and the live auction. Tap the heart on anything you love to build your shortlist on this device, and come ready to bid.</div>
@@ -217,7 +217,7 @@ function open(id, fly = true, autoplay = false) {
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
     <div class="acts"><button id="save" class="${isSaved ? 'on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to shortlist'}</button><button id="share">Copy link</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}${it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
-  $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); renderGrid(); };
+  $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); if (cat === 'saved') applyFilter(); else renderGrid(); };
   $('share').onclick = async () => { const url = location.href.split('#')[0] + '#' + it.id;
     try { await navigator.clipboard.writeText(url); $('hint').textContent = 'Link copied. Paste it anywhere to share this prize.'; } catch (e) { $('hint').textContent = url; } };
   document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', b.dataset.id === it.id));
@@ -235,7 +235,7 @@ function open(id, fly = true, autoplay = false) {
 // ===== Grid & filters =====
 let cat = 'all';
 function renderGrid() {
-  const list = ITEMS.filter(it => cat === 'all' || (cat === 'saved' ? saved.has(it.id) : it.cat === cat));
+  const list = ITEMS.filter(inCat);
   $('gridTitle').textContent = CATS.find(c => c[0] === cat)[1] + ` (${list.length})`;
   $('grid').innerHTML = list.map(it => `<button class="item" data-id="${it.id}" aria-current="${it.id === current}">
     <div class="sw" style="${it.img ? `background-image:url('${esc(it.img)}')` : it.video ? `background-image:linear-gradient(transparent,rgba(13,27,62,.85)),url('https://i.ytimg.com/vi/${encodeURIComponent(it.video)}/hqdefault.jpg')` : `background:linear-gradient(135deg,${it.col},#0d1b3e)`}">${esc(it.place)}</div>
@@ -243,8 +243,19 @@ function renderGrid() {
     || '<p>Nothing here yet. Tap ♡ on any prize to add it to your shortlist.</p>';
 }
 $('chips').innerHTML = CATS.map(([k, l]) => `<button class="chip" data-c="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('') + '<button class="tour" id="tour">▶ Take the tour</button>';
-$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c;
-  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderGrid(); });
+const inCat = it => cat === 'all' || (cat === 'saved' ? saved.has(it.id) : it.cat === cat);
+function applyFilter() {   // filters the map pins and the prize list, then shows the first matching prize
+  const list = ITEMS.filter(inCat);
+  for (const it of ITEMS) if (pins[it.id]) { if (list.includes(it)) pins[it.id].addTo(map); else pins[it.id].remove(); }
+  renderGrid();
+  if (!list.length) { $('gridWrap').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
+  if (cat !== 'all' && !list.some(it => it.id === current)) open(list[0].id, false);
+  if (arc && !list.some(it => it.id === current)) { map.removeLayer(arc); arc = null; }
+  const pts = [GALA, ...list.filter(it => it.loc).map(it => it.loc)];
+  if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), {padding: [40, 40], maxZoom: 9});
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; stopTour(); cat = b.dataset.c;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); applyFilter(); });
 $('grid').addEventListener('click', e => { const b = e.target.closest('.item'); if (!b) return; stopTour(); open(b.dataset.id);
   if (matchMedia('(max-width:860px)').matches) $('map').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
 
