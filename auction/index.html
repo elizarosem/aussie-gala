@@ -175,11 +175,11 @@ const ITEMS = [
   { id: 'blundstone', cat: 'aussie', name: 'Blundstone boots, two pairs', place: 'From Hobart, Tasmania', loc: [-42.8821, -212.6728],
     hook: 'Two pairs of Australia\'s favourite boots.',
     desc: 'A voucher for two pairs of Blundstones, the iconic boots from Tasmania.',
-    value: '$450–500', donor: 'Blundstone', reel: 'DhBTfQ8tE3f', img: 'img/blundstone.jpg', cover: 'img/blundstone-full.jpg', posts: ['Dg5sAIhjBZl', 'DgiMSCpjSTa'], col: '#5a3a22' },
+    value: '$450–500', donor: 'Blundstone', img: 'img/blundstone.jpg', cover: 'img/blundstone-full.jpg', posts: ['Dg5sAIhjBZl', 'DgiMSCpjSTa'], col: '#5a3a22' },
   { id: 'tonybianco', cat: 'aussie', name: 'Tony Bianco voucher', place: 'From Australia', loc: null,
     hook: 'Step out in Australian fashion footwear.',
     desc: 'A voucher from Tony Bianco, the Australian-owned, family-run fashion footwear label founded in 1972.',
-    value: '$500', donor: 'Tony Bianco', reel: 'DZ_3-mlkpK0', img: 'img/tonybianco.jpg', cover: 'img/tonybianco-full.jpg', posts: ['DfYYGU6DBQj', 'DbiXUeMHbiR'], col: '#8a2f55' },
+    value: '$500', donor: 'Tony Bianco', img: 'img/tonybianco.jpg', cover: 'img/tonybianco-full.jpg', posts: ['DfYYGU6DBQj', 'DbiXUeMHbiR'], col: '#8a2f55' },
   { id: 'winebow', cat: 'aussie', name: 'Aussie wine & spirits package', place: 'Featuring Four Pillars, Yarra Valley', loc: [-37.6537, -214.4844],
     hook: 'A taste of Australia, featuring Four Pillars.',
     desc: 'A package of Australian wine and spirits from Winebow, featuring Four Pillars. Full contents to be confirmed.',
@@ -195,7 +195,7 @@ const ITEMS = [
   { id: 'kendone', cat: 'aussie', name: 'Ken Done signed print: "Summer from the Verandah"', place: 'From Sydney, Australia', loc: [-33.8592, -208.7913],
     hook: 'Sydney Harbour summer, in Ken Done\'s joyful colour.',
     desc: 'A limited edition silkscreen print of "Summer from the Verandah" (1993) by Ken Done, from an edition of 99 and hand signed by the artist. Printed on paper, 50 × 70 cm (about 20 × 28 in), unframed.',
-    value: 'A$550', donor: 'Ken Done Gallery', reel: 'CuWJ7_DgTcv', img: 'img/kendone.jpg', col: '#d1495b' },
+    value: 'A$550', donor: 'Ken Done Gallery', reel: 'CuWJ7_DgTcv', watchLabel: 'Watch Ken painting in his studio', img: 'img/kendone.jpg', cover: 'img/kendone-full.jpg', posts: ['reel:CuWJ7_DgTcv'], col: '#d1495b' },
   { id: 'nrl', cat: 'experience', name: 'NRL Las Vegas: two tickets', place: 'Allegiant Stadium, Las Vegas', loc: [36.0909, -115.1833],
     hook: 'Rugby league\'s season opener takes over Vegas.',
     desc: 'Two tickets to Rugby League Las Vegas at Allegiant Stadium on Saturday 27 February 2027, when the NRL season kicks off with Melbourne Storm v Wests Tigers and Parramatta Eels v Gold Coast Titans. The winner will need to be free to travel to Las Vegas that weekend.',
@@ -249,12 +249,13 @@ function placeDetail(id) {   // puts the panel straight after the last card in t
   last.after(detailEl);
 }
 function closeDetail() { isOpen = false; detailEl.hidden = true; detailEl.innerHTML = ''; document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', 'false')); }
+const isGal = it => it.posts && it.posts.length + (it.img ? 1 : 0) > 1;
 function media(it, autoplay) {
-  if (it.posts && it.posts.length > 1) {
+  if (isGal(it)) {
     const watchP = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch the video on Instagram</a>` : '';
     const n = it.posts.length + (it.img ? 1 : 0);
     const first = it.img ? `<div class="pg"><img class="cover" src="${esc(it.cover || it.img)}" alt="${esc(it.name)}"></div>` : '';
-    return `<div class="gal posts">${first}${it.posts.map((c, i) => `<div class="pg"><iframe src="https://www.instagram.com/p/${encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, post ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe></div>`).join('')}</div>
+    return `<div class="gal posts">${first}${it.posts.map((c, i) => `<div class="pg"><iframe src="https://www.instagram.com/${c.startsWith('reel:') ? 'reel/' + encodeURIComponent(c.slice(5)) : 'p/' + encodeURIComponent(c)}/embed/" title="${esc(it.name)} on Instagram, ${i + 1} of ${it.posts.length}" loading="lazy" scrolling="no"></iframe></div>`).join('')}</div>
       <button class="gnav prev" aria-label="Previous">‹</button><button class="gnav next" aria-label="Next">›</button>
       <div class="dots">${Array.from({ length: n }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>${watchP}`;
   }
@@ -268,7 +269,7 @@ function media(it, autoplay) {
       <div class="dots">${pics.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>${watchG}`;
   }
   const bg = it.img ? `background:url('${esc(it.img)}') center/cover` : `background:linear-gradient(135deg,${it.col},#0d1b3e)`;
-  const watch = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch the video on Instagram</a>` : '';
+  const watch = it.reel ? `<a class="watch" href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : '';
   return `<div class="tile" style="${bg}">${it.img ? '' : `<div>${esc(it.name)}<small>${esc(it.place)}</small></div>`}</div>${watch}`;
 }
 function open(id, fly = true, autoplay = false) {
@@ -277,11 +278,11 @@ function open(id, fly = true, autoplay = false) {
   const isSaved = saved.has(it.id);
   placeDetail(it.id); detailEl.hidden = false; isOpen = true;
   detailEl.classList.remove('pop'); void detailEl.offsetWidth; detailEl.classList.add('pop');
-  detailEl.innerHTML = `<button class="x" id="closeDetail" aria-label="Close">×</button><div class="media${it.post || (it.posts && it.posts.length) ? ' reel post' : ''}${it.posts && it.posts.length > 1 ? ' multi' : ''}">${media(it, autoplay)}</div><div class="body">
+  detailEl.innerHTML = `<button class="x" id="closeDetail" aria-label="Close">×</button><div class="media${it.post || (it.posts && it.posts.length) ? ' reel post' : ''}${isGal(it) ? ' multi' : ''}">${media(it, autoplay)}</div><div class="body">
     <div class="kicker">${esc(it.place)}</div><h2>${esc(it.name)}</h2>
     <p><b>${esc(it.hook)}</b> ${esc(it.desc)}</p>
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
-    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${it.posts && it.posts.length > 1 && it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener" class="lnk">▶ Watch the video on Instagram</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
+    <div class="acts"><button id="save" class="main${isSaved ? ' on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to my shortlist'}</button><button id="share" class="lnk">Share this prize</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener" class="lnk">Watch on YouTube</a>` : ''}${isGal(it) && it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener" class="lnk">▶ ${esc(it.watchLabel || 'Watch the video on Instagram')}</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener" class="lnk">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
   const gal = detailEl.querySelector('.gal');
   if (gal) {
