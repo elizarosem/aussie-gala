@@ -539,6 +539,20 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 #lab label{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
 #lab input{width:18px;height:18px;accent-color:#151922}
 #lab .note{font-size:12px;color:#6f6a60;margin-top:10px}
+
+/* more white space */
+.grid-wrap{max-width:1240px;padding:40px clamp(20px,5vw,64px) 60px}
+#gridTitle{margin:40px 0 44px}
+@media(min-width:700px){.grid{gap:96px 48px}}
+@media(min-width:1100px){.grid{gap:120px 64px}}
+@media(min-width:440px) and (max-width:699px){.grid{gap:64px 22px}}
+@media(max-width:439px){.grid{gap:64px}}
+.item .tx{padding-top:22px;gap:8px}
+.bar .in{max-width:1240px;padding:0 clamp(20px,5vw,64px)}
+.stage{max-width:1240px;padding:56px clamp(20px,5vw,64px) 60px;margin-top:64px}
+.bigmark{max-width:1240px!important;padding:0 clamp(20px,5vw,64px)!important;margin-top:96px!important}
+footer{margin:0 clamp(20px,5vw,64px)!important;padding:36px 0 56px!important}
+.detail{padding:48px 0!important}
 </style>
 <script>document.body.classList.add('op-split','g-mixed','d-footer');</script>
 </body>
