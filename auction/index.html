@@ -57,6 +57,8 @@ a{color:inherit}
 .media{aspect-ratio:16/9;background:var(--navy);position:relative}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .media.reel{aspect-ratio:auto;height:min(78vh,700px);background:#fff}
+
+.media.post{height:min(70vh,600px)}
 .media.reel iframe{left:50%;transform:translateX(-50%);max-width:420px}
 .media .tile{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--cream);font-weight:700;font-size:clamp(22px,4vw,32px);line-height:1.1}
 .media .tile small{display:block;font-family:Caveat,cursive;font-weight:600;color:var(--gold);font-size:26px;margin-top:8px}
@@ -108,7 +110,7 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 {
 // ===== Edit prizes here =====
 // loc: [lat, lng]. Australian longitudes are stored minus 360 so journeys cross the Pacific (e.g. Sydney 151.21 -> -208.79).
-// video: a YouTube video id (optional). reel: an Instagram reel code (optional, from instagram.com/reel/CODE/). img: an image URL beside this page (optional), e.g. 'img/bridge.jpg'.
+// video: a YouTube video id (optional). reel: an Instagram reel code (optional, from instagram.com/reel/CODE/). post: an Instagram photo post code (from instagram.com/p/CODE/). img: an image URL beside this page (optional), e.g. 'img/bridge.jpg'.
 const GALA = [37.78794, -122.40895];
 const ITEMS = [
   { id: 'sailgp', cat: 'experience', name: 'Flying Roos x SailGP', place: 'San Francisco Bay', loc: [37.8057, -122.4440],
@@ -146,7 +148,7 @@ const ITEMS = [
   { id: 'winebow', cat: 'aussie', name: 'Aussie wine & spirits package', place: 'Featuring Four Pillars, Yarra Valley', loc: [-37.6537, -214.4844],
     hook: 'A taste of Australia, featuring Four Pillars.',
     desc: 'A package of Australian wine and spirits from Winebow, featuring Four Pillars. Full contents to be confirmed.',
-    value: '', donor: 'Winebow & Four Pillars', col: '#2f6a6a' },
+    value: '', donor: 'Winebow & Four Pillars', post: 'DOJKCxTDR1M', col: '#2f6a6a' },
   { id: 'armadillo', cat: 'aussie', name: 'Armadillo handmade rug', place: 'From Sydney, Australia', loc: [-33.8730, -208.7800],
     hook: 'A hand-woven rug from a Sydney-born B Corp.',
     desc: 'A handmade rug from Armadillo, the rug brand founded in Sydney in 2009 and Australia\'s first B Corp-certified rug company.',
@@ -199,6 +201,7 @@ function drawArc(to) {
 // ===== Detail panel =====
 let current = null;
 function media(it, autoplay) {
+  if (it.post) return `<iframe src="https://www.instagram.com/p/${encodeURIComponent(it.post)}/embed/" title="${esc(it.name)} on Instagram" loading="lazy" scrolling="no"></iframe>`;
   if (it.reel) return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/embed/" title="${esc(it.name)} on Instagram" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" scrolling="no"></iframe>`;
   if (it.video) return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.video)}?rel=0&playsinline=1${autoplay ? '&autoplay=1&mute=1' : ''}" title="${esc(it.name)} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   const bg = it.img ? `background:url('${esc(it.img)}') center/cover` : `background:linear-gradient(135deg,${it.col},#0d1b3e)`;
@@ -208,11 +211,11 @@ function open(id, fly = true, autoplay = false) {
   const it = ITEMS.find(x => x.id === id) || ITEMS[0];
   current = it.id;
   const isSaved = saved.has(it.id);
-  $('detail').innerHTML = `<div class="media${it.reel ? ' reel' : ''}">${media(it, autoplay)}</div><div class="body">
+  $('detail').innerHTML = `<div class="media${it.reel ? ' reel' : it.post ? ' reel post' : ''}">${media(it, autoplay)}</div><div class="body">
     <div class="kicker">${esc(it.place)}</div><h2>${esc(it.name)}</h2>
     <p><b>${esc(it.hook)}</b> ${esc(it.desc)}</p>
     <div class="facts">${it.value ? `<span class="val">Valued at ${esc(it.value)}</span>` : ''}<span>Donated by ${esc(it.donor)}</span></div>
-    <div class="acts"><button id="save" class="${isSaved ? 'on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to shortlist'}</button><button id="share">Copy link</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}${it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}</div>
+    <div class="acts"><button id="save" class="${isSaved ? 'on' : ''}" aria-pressed="${isSaved}">${isSaved ? '♥ On my shortlist' : '♡ Add to shortlist'}</button><button id="share">Copy link</button>${it.video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.video)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}${it.reel ? `<a href="https://www.instagram.com/reel/${encodeURIComponent(it.reel)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}${it.post ? `<a href="https://www.instagram.com/p/${encodeURIComponent(it.post)}/" target="_blank" rel="noopener">View on Instagram</a>` : ''}</div>
     <div class="hint" id="hint"></div></div>`;
   $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); renderGrid(); };
   $('share').onclick = async () => { const url = location.href.split('#')[0] + '#' + it.id;
