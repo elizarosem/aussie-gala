@@ -149,7 +149,7 @@ const SECTIONS = [
 // ===== Map =====
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-{ const d = Math.ceil((new Date('2027-02-06T00:00:00-08:00') - Date.now()) / 864e5); $('days').textContent = Math.max(0, d); if (d <= 0) $('days').parentElement.hidden = true; }
+{ const today = new Date(); today.setHours(0, 0, 0, 0); const d = Math.round((new Date(2027, 1, 6) - today) / 864e5); $('days').textContent = d > 0 ? d : d === 0 ? 'Tonight' : '–'; }
 if (EVENT.time) { $('timeSlot').textContent = EVENT.time; $('timeSlot').hidden = false; }
 
 const map = L.map('map', {scrollWheelZoom: false}).setView(VENUE.ll, 16);
