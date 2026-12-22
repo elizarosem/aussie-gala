@@ -192,7 +192,13 @@ footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
   <h2 id="gridTitle">All prizes</h2>
   <div class="grid" id="grid"></div>
   <article class="detail" id="detail" aria-live="polite" hidden></article>
-  <div class="mailwrap" id="mailWrap" hidden><a class="mailbtn" id="mailList" href="#">Email me my shortlist</a><p>Opens your email app with your shortlist filled in. Just add your address and send it to yourself.</p></div>
+  <div class="mailwrap" id="mailWrap" hidden>
+    <form id="mailForm" novalidate>
+      <label for="mailTo">Email me my shortlist</label>
+      <div class="mailrow"><input type="email" id="mailTo" placeholder="Your email address" autocomplete="email" required><button type="submit" class="mailbtn" id="mailSend">Send</button></div>
+      <p id="mailMsg" aria-live="polite"></p>
+    </form>
+  </div>
 
 </section>
 
@@ -408,15 +414,39 @@ let cat = 'all';
 const WIDE_OK = ['sailgp', 'passage', 'passage-yoga', 'bridge', 'healdsburg', 'rosewood', 'westin', 'winebow', 'penfolds', 'armadillo', 'kendone', 'nrl'];
 const FEATURE = WIDE_OK.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
 const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
+const EJS = {service: 'service_2igboas', template: 'template_cgo2pt7', key: 'vRB1osuAvky-9s6Ed'};
+let mailBusy = false;
 function updateMail() {
-  const list = ITEMS.filter(it => saved.has(it.id)), show = cat === 'saved' && list.length > 0;
-  $('mailWrap').hidden = !show; if (!show) return;
-  const base = location.origin + location.pathname;
-  const body = 'My shortlist for the 51st Australian Gala auction\nSaturday 6 February 2027, The Westin St. Francis, San Francisco\n\n' +
-    list.map(it => it.name + '\n' + (it.value ? 'Valued at ' + it.value : 'Value to be announced') + '\n' + base + '#' + it.id).join('\n\n') +
-    '\n\nSee all prizes: ' + base;
-  $('mailList').href = 'mailto:?subject=' + encodeURIComponent('My Aussie Gala auction shortlist') + '&body=' + encodeURIComponent(body);
+  const show = cat === 'saved' && saved.size > 0 && ITEMS.some(it => saved.has(it.id));
+  $('mailWrap').hidden = !show;
 }
+function shortlistHtml() {
+  const base = location.origin + location.pathname;
+  return ITEMS.filter(it => saved.has(it.id)).map(it =>
+    `<div style="margin:0 0 20px"><div style="font-size:18px;color:#0d1b3e">${esc(it.name)}</div>` +
+    `<div style="font-size:14px;color:#5a6175;margin-top:4px">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'} &middot; ` +
+    `<a href="${base}#${it.id}" style="color:#0d1b3e">View prize</a></div></div>`).join('');
+}
+$('mailForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('mailMsg'), inp = $('mailTo'), btn = $('mailSend'), to = inp.value.trim();
+  msg.className = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { msg.className = 'err'; msg.textContent = 'Please enter a valid email address.'; inp.focus(); return; }
+  if (mailBusy) return;
+  mailBusy = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Sending'; msg.textContent = '';
+  try {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({service_id: EJS.service, template_id: EJS.template, user_id: EJS.key,
+        template_params: {to_email: to, prizes: shortlistHtml(), page_url: location.origin + location.pathname}})});
+    if (!r.ok) throw new Error(await r.text());
+    msg.textContent = 'Sent! Check your inbox for your shortlist.'; inp.value = '';
+    setTimeout(() => { mailBusy = false; }, 15000);
+  } catch (err) {
+    msg.className = 'err'; msg.textContent = 'Sorry, that didn\u2019t send. Please try again in a moment.';
+    mailBusy = false;
+  }
+  btn.removeAttribute('aria-busy'); btn.textContent = 'Send';
+});
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
@@ -584,11 +614,16 @@ footer{margin:0 clamp(20px,5vw,64px)!important;padding:36px 0 56px!important}
 </style>
 <script>document.body.classList.add('op-split','g-mixed','d-footer');</script>
 <style>
-.mailwrap{margin:56px 0 8px;text-align:center}
+.mailwrap{margin:56px auto 8px;max-width:520px;text-align:center}
 .mailwrap[hidden]{display:none!important}
-.mailbtn{display:inline-block;border:1px solid var(--ink,#0d1b3e);color:var(--ink,#0d1b3e);text-decoration:none;padding:15px 30px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,color .2s}
-.mailbtn:hover,.mailbtn:focus-visible{background:var(--ink,#0d1b3e);color:#fff}
-.mailwrap p{margin:14px auto 0;max-width:34em;font-size:14px;opacity:.65}
+.mailwrap label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+.mailrow{display:flex;gap:0}
+.mailrow input{flex:1;min-width:0;border:1px solid var(--ink,#0d1b3e);border-right:0;background:#fff;color:var(--ink,#0d1b3e);padding:14px 16px;font:inherit;font-size:16px;border-radius:0}
+.mailbtn{border:1px solid var(--ink,#0d1b3e);background:var(--ink,#0d1b3e);color:#fff;padding:14px 26px;font:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;border-radius:0}
+.mailbtn:hover,.mailbtn:focus-visible{background:#1e2f5e}
+.mailbtn[aria-busy=true]{opacity:.6;cursor:wait}
+#mailMsg{margin:12px 0 0;min-height:1.4em;font-size:14px}
+#mailMsg.err{color:#a32d2d}
 </style>
 </body>
 </html>
