@@ -40,7 +40,11 @@ a{color:inherit}
 .go p{margin:12px 0 0;font-weight:300;color:#2b3550;max-width:44ch}
 .go .more{display:inline-block;margin-top:18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--navy);padding-bottom:3px}
 .go a:focus-visible{outline:2px solid var(--navy);outline-offset:6px}
-.bigmark{max-width:1240px;margin:clamp(72px,10vw,120px) auto 0;padding:0 var(--pad);font-size:clamp(48px,9vw,132px);font-weight:700;letter-spacing:-.045em;line-height:.93}
+.closing{max-width:1240px;margin:clamp(72px,10vw,120px) auto 0;padding:0 var(--pad);display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.presenter{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:10px}
+.presenter span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.presenter img{width:clamp(150px,16vw,210px);height:auto;mix-blend-mode:multiply}
+.bigmark{font-size:clamp(48px,9vw,132px);font-weight:700;letter-spacing:-.045em;line-height:.93}
 footer{text-align:center;margin:0 var(--pad);padding:36px 0 56px;color:var(--mute);font-size:14px}
 footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display:block;margin-bottom:6px}
 </style>
@@ -81,8 +85,11 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
   </a>
 </section>
 
-<div class="bigmark" aria-hidden="true">See you on<br>the night</div>
-<footer><span class="sign">G'day, and welcome</span>Australian American Chamber of Commerce</footer>
+<div class="closing">
+  <div class="bigmark" aria-hidden="true">See you on<br>the night</div>
+  <div class="presenter"><span>Presented by</span><img src="https://www.sfaussies.com/resources/Pictures/Business%20Logos/United%20Airlines_Star%20Alliance%20Stacked%20Logo_V2PNGUA_logo_stack_sa_v2_rgb_r.png" alt="United Airlines, a Star Alliance member"></div>
+</div>
+<footer>Australian American Chamber of Commerce</footer>
 
 <script>
 { const today = new Date(); today.setHours(0, 0, 0, 0);
