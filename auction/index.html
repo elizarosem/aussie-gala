@@ -403,14 +403,16 @@ function open(id, fly = true, autoplay = false) {
 
 // ===== Grid & filters =====
 let cat = 'all';
-const FEATURE = ['sailgp', 'rosewood', 'armadillo', 'kendone'];
+// Four wide tiles, chosen afresh on every visit from prizes whose photos suit a wide frame (portrait shoe shots don't).
+const WIDE_OK = ['sailgp', 'passage', 'passage-yoga', 'bridge', 'healdsburg', 'rosewood', 'westin', 'winebow', 'penfolds', 'armadillo', 'kendone', 'nrl'];
+const FEATURE = WIDE_OK.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
 const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
   $('gridTitle').innerHTML = esc(CATS.find(c => c[0] === cat)[1]) + ` (${list.length})<br class="mbr"><span class="hintv first">Click to view</span><span class="hintv">Bid on the night</span>`;
   $('grid').innerHTML = list.map(it => `<article class="item${FEATURE.includes(it.id) ? ' feat' : ''}${it.img ? '' : ' noimg'}" data-id="${it.id}" aria-current="${it.id === current && isOpen}">
-    <div class="ph"><div class="sw${it.fit === 'contain' ? ' contain' : ''}${it.img ? '' : ' noimg'}" style="${it.img ? `background-image:url('${esc(it.tile || it.cover || it.img)}')` : ''}">${it.img ? '' : `<div class="ty"><span class="ty-n">No. ${lot(it)}</span><span class="ty-p">${esc(it.place)}</span><span class="ty-s">Photograph to come</span></div>`}</div></div>
+    <div class="ph"><div class="sw${it.fit === 'contain' ? ' contain' : ''}${it.img ? '' : ' noimg'}" style="${it.img ? `background-image:url('${esc(FEATURE.includes(it.id) ? (it.cover || it.img) : (it.tile || it.cover || it.img))}')` : ''}">${it.img ? '' : `<div class="ty"><span class="ty-n">No. ${lot(it)}</span><span class="ty-p">${esc(it.place)}</span><span class="ty-s">Photograph to come</span></div>`}</div></div>
     <button class="heart" data-heart="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="${saved.has(it.id) ? 'Remove from shortlist' : 'Add to shortlist'}: ${esc(it.name)}">${saved.has(it.id) ? '♥' : '♡'}</button>
     <div class="tx"><h3>${esc(it.name)}</h3><div class="val">${it.value ? 'Valued at ' + esc(it.value) : 'Value to be announced'}</div>
     <button class="view" aria-label="View prize: ${esc(it.name)}">View prize</button></div></article>`).join('')
@@ -451,6 +453,14 @@ $('grid').addEventListener('click', e => { const h = e.target.closest('.heart');
 });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (isOpen && current) placeDetail(current); }, 150); });
 
+// New order on every visit. Rows are built so the wide tiles always pair neatly with one regular tile.
+(() => {
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const feats = mix(ITEMS.filter(it => FEATURE.includes(it.id))), rest = mix(ITEMS.filter(it => !FEATURE.includes(it.id)));
+  const rows = feats.map(f => { const n = rest.pop(); return Math.random() < .5 ? [f, n] : [n, f]; });
+  while (rest.length) rows.push(rest.splice(0, 3));
+  ITEMS.splice(0, ITEMS.length, ...mix(rows).flat().filter(Boolean));
+})();
 renderGrid();
 const start = location.hash.slice(1);
 if (ITEMS.some(i => i.id === start)) { open(start); setTimeout(() => detailEl.scrollIntoView({block: 'start'}), 50); } else map.setView([5, -170], 2);
