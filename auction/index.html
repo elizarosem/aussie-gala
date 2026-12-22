@@ -411,7 +411,7 @@ const lot = it => String(ITEMS.indexOf(it) + 1).padStart(2, '0');
 function updateMail() {
   const list = ITEMS.filter(it => saved.has(it.id)), show = cat === 'saved' && list.length > 0;
   $('mailWrap').hidden = !show; if (!show) return;
-  const base = location.href.split('#')[0];
+  const base = location.origin + location.pathname;
   const body = 'My shortlist for the 51st Australian Gala auction\nSaturday 6 February 2027, The Westin St. Francis, San Francisco\n\n' +
     list.map(it => it.name + '\n' + (it.value ? 'Valued at ' + it.value : 'Value to be announced') + '\n' + base + '#' + it.id).join('\n\n') +
     '\n\nSee all prizes: ' + base;
