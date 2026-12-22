@@ -66,6 +66,15 @@ main{max-width:1240px;margin:0 auto;padding:44px var(--pad) 40px;display:grid;gr
 .bigmark{max-width:1240px;margin:56px auto 0;padding:0 var(--pad);font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95}
 footer{text-align:center;margin:0 var(--pad);padding:36px 0 56px;color:var(--mute);font-size:14px}
 footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display:block;margin-bottom:6px}
+.donors{position:relative;overflow:hidden;margin:26px 0 30px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.donors .track{display:flex;width:max-content;animation:donorScroll 50s linear infinite}
+.donors:hover .track{animation-play-state:paused}
+.donors ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
+.donors li{flex:none;padding:0 clamp(28px,4vw,52px);display:flex;align-items:center;height:44px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--navy);white-space:nowrap;opacity:.8}
+.donors li img{width:18px;height:18px;margin-left:12px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .3s,opacity .3s}
+.donors li:hover img{filter:none;opacity:1}
+@keyframes donorScroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.donors{-webkit-mask-image:none;mask-image:none}.donors .track{animation:none!important;width:auto}.donors ul{flex-wrap:wrap;justify-content:center;row-gap:12px}.donors ul[aria-hidden]{display:none}}
 </style>
 </head>
 <body>
@@ -90,7 +99,7 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 </main>
 <div class="onward"><a href="../auction/">Browse the auction prizes</a></div>
 <div class="bigmark" aria-hidden="true">Two Harbors,<br>One Horizon</div>
-<footer><span class="sign">See you at the gala!</span>Australian American Chamber of Commerce</footer>
+<footer><span class="sign">See you at the gala!</span><div class="donors" id="sponsors" aria-label="Gala sponsors"></div>Australian American Chamber of Commerce</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -163,6 +172,14 @@ const SECTIONS = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 { const today = new Date(); today.setHours(0, 0, 0, 0); const d = Math.round((new Date(2027, 1, 6) - today) / 864e5); $('days').textContent = d > 0 ? d : d === 0 ? 'Tonight' : '–'; }
+const SPONSORS = [
+  ['United Airlines', 'united.com'], ['Rampart Consulting Group', 'offshoreppli.com'], ['LGT Wealth Management US', 'lgtwm-us.com'],
+  ['HIIS, LLC', 'hallinsurancestrategies.com'], ['Austrade', 'austrade.gov.au'], ['Crestbridge Fiduciary'], ['Withers', 'withersworldwide.com'],
+  ['Trade & Investment Queensland', 'tiq.qld.gov.au'], ['The University of Melbourne', 'unimelb.edu.au'], ['Penfolds', 'penfolds.com'],
+  ['Coopers', 'coopers.com.au'], ['The Westin St. Francis'], ['Bundaberg', 'bundaberg.com']
+];
+{ const li = SPONSORS.map(([n, d]) => `<li>${esc(n)}${d ? `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" width="18" height="18" loading="lazy">` : ''}</li>`).join('');
+  $('sponsors').innerHTML = `<div class="track"><ul>${li}</ul><ul aria-hidden="true">${li}</ul></div>`; }
 if (EVENT.time) { $('timeSlot').textContent = EVENT.time; $('timeSlot').hidden = false; }
 
 const map = L.map('map', {scrollWheelZoom: false}).setView(VENUE.ll, 16);
