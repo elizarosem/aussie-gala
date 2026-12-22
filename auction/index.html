@@ -386,7 +386,7 @@ function open(id, fly = true, autoplay = false) {
     gal.onkeydown = e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
   }
   $('closeDetail').onclick = () => { const t = detailEl.getBoundingClientRect().top; closeDetail(); const c = document.querySelector(`.item[data-id="${it.id}"]`); if (c) { window.scrollBy(0, c.getBoundingClientRect().top - t); c.focus({ preventScroll: true }); } };
-  $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); open(it.id, false); if (cat === 'saved') applyFilter(); else renderGrid(); };
+  $('save').onclick = () => { saved.has(it.id) ? saved.delete(it.id) : saved.add(it.id); persist(); const y = window.scrollY; open(it.id, false); if (cat === 'saved') applyFilter(); else document.querySelectorAll(`.item [data-heart="${it.id}"]`).forEach(b => { const on = saved.has(it.id); b.setAttribute('aria-pressed', on); b.textContent = on ? '♥' : '♡'; }); window.scrollTo(0, y); };
   $('share').onclick = async () => { const url = location.href.split('#')[0] + '#' + it.id;
     try { await navigator.clipboard.writeText(url); $('hint').textContent = 'Link copied. Paste it into an email or message to share this prize.'; } catch (e) { $('hint').textContent = url; } };
   document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', b.dataset.id === it.id));
@@ -433,7 +433,7 @@ function applyFilter() {   // filters the map pins and the prize list, then show
 }
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c;
   document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); applyFilter(); });
-$('grid').addEventListener('click', e => { const h = e.target.closest('.heart'); if (h) { const id = h.dataset.heart; saved.has(id) ? saved.delete(id) : saved.add(id); persist(); if (cat === 'saved') applyFilter(); else renderGrid(); if (isOpen && current === id) open(id, false); return; }
+$('grid').addEventListener('click', e => { const h = e.target.closest('.heart'); if (h) { const id = h.dataset.heart; saved.has(id) ? saved.delete(id) : saved.add(id); persist(); const y = window.scrollY; if (cat === 'saved') { applyFilter(); window.scrollTo(0, y); } else document.querySelectorAll(`.item [data-heart="${id}"]`).forEach(b => { const on = saved.has(id); b.setAttribute('aria-pressed', on); b.textContent = on ? '♥' : '♡'; b.setAttribute('aria-label', (on ? 'Remove from shortlist' : 'Add to shortlist') + b.getAttribute('aria-label').replace(/^[^:]*/, '')); }); if (isOpen && current === id) open(id, false); return; }
   if (e.target.closest('#detail')) return;
   const b = e.target.closest('.item'); if (!b) return;
   const from = b.getBoundingClientRect();
