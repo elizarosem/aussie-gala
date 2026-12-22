@@ -211,7 +211,7 @@ footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
 
 
 <div class="bigmark" aria-hidden="true">Two Harbors,<br>One Horizon</div>
-<footer><span class="sign">Thank you to our generous donors</span>Australian American Chamber of Commerce</footer>
+<footer><span class="sign">Thank you to our generous donors</span><div class="donors" id="donors" aria-label="Auction prize donors"></div>Australian American Chamber of Commerce</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -447,6 +447,13 @@ $('mailForm').addEventListener('submit', async e => {
   }
   btn.removeAttribute('aria-busy'); btn.textContent = 'Send';
 });
+const DONORS = [
+  ['Bonds Flying Roos'], ['SailGP'], ['Passage Nautical'], ['BridgeClimb Sydney'], ['Healdsburg Wine & Food Experience'],
+  ['Rosewood Sand Hill'], ['The Westin St. Francis'], ['Blundstone'], ['Tony Bianco'], ['Winebow'], ['Four Pillars'],
+  ['Penfolds'], ['Armadillo'], ['Ken Done Gallery'], ['NRL']
+];
+(() => { const li = DONORS.map(([n, logo]) => `<li>${logo ? `<img src="${logo}" alt="${esc(n)}">` : esc(n)}</li>`).join('');
+  $('donors').innerHTML = `<div class="track"><ul>${li}</ul><ul aria-hidden="true">${li}</ul></div>`; })();
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
   const list = ITEMS.filter(inCat);
@@ -624,6 +631,16 @@ footer{margin:0 clamp(20px,5vw,64px)!important;padding:36px 0 56px!important}
 .mailbtn[aria-busy=true]{opacity:.6;cursor:wait}
 #mailMsg{margin:12px 0 0;min-height:1.4em;font-size:14px}
 #mailMsg.err{color:#a32d2d}
+</style>
+<style>
+.donors{position:relative;overflow:hidden;margin:26px 0 30px;padding:22px 0;border-top:1px solid var(--line,#e2dccf);border-bottom:1px solid var(--line,#e2dccf);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.donors .track{display:flex;width:max-content;animation:donorScroll 45s linear infinite}
+.donors:hover .track{animation-play-state:paused}
+.donors ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
+.donors li{flex:none;padding:0 clamp(28px,4vw,52px);display:flex;align-items:center;height:44px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink,#0d1b3e);white-space:nowrap;opacity:.8}
+.donors li img{max-height:40px;max-width:140px;width:auto;height:auto;filter:grayscale(1);opacity:.75}
+@keyframes donorScroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.donors{-webkit-mask-image:none;mask-image:none}.donors .track{animation:none;width:auto}.donors ul{flex-wrap:wrap;justify-content:center;row-gap:12px}.donors ul[aria-hidden]{display:none}}
 </style>
 </body>
 </html>
