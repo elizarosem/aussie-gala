@@ -6,7 +6,7 @@
 <title>The Aussie Gala 2027: Two Harbors, One Horizon</title>
 <meta name="description" content="AACC 51st Australian Gala & Innovation Awards, Saturday 6 February 2027 at The Westin St. Francis, San Francisco. Explore the auction prizes and the guest guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0d1b3e;--bg:#f5f1ea;--line:#ddd5c7;--mute:#6b6f7a;--pad:clamp(20px,5vw,64px)}
 *{box-sizing:border-box;min-width:0;border-radius:0}
@@ -15,9 +15,13 @@ h1,h2,h3{margin:0;font-weight:400}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hx{background:var(--bg);color:var(--navy)}
-.hx-text{max-width:1240px;margin:0 auto;padding:clamp(80px,14vh,160px) var(--pad) 0}
+.hx-text{position:relative;max-width:1240px;margin:0 auto;padding:clamp(80px,14vh,160px) var(--pad) 0}
+.stars{position:absolute;top:clamp(24px,6vh,70px);right:var(--pad);width:clamp(150px,26vw,360px);height:auto;pointer-events:none}
+.hx-lead{font-weight:700;font-size:clamp(28px,4.2vw,56px);letter-spacing:-.02em;line-height:1;margin-bottom:6px}
+.hx-sub{margin:20px 0 0;font-size:clamp(18px,2vw,24px);font-weight:400}
+@media(max-width:700px){.stars{top:18px;width:120px}}
 .hx-kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:22px}
-.hx h1{font-weight:300;font-size:clamp(56px,11vw,176px);line-height:.93;letter-spacing:-.04em;max-width:10ch;text-wrap:balance}
+.hx h1{font-weight:700;font-size:clamp(56px,10.5vw,168px);line-height:.92;letter-spacing:-.045em;max-width:10ch;text-wrap:balance}
 .hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 34px;margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .hx-meta b{font-weight:400;color:var(--navy)}
 .tix{margin-left:auto;border:1px solid var(--navy);background:var(--navy);color:#fff;text-decoration:none;padding:13px 26px;font-size:12px;letter-spacing:.16em;transition:background .2s,color .2s}
@@ -32,11 +36,11 @@ a{color:inherit}
 .go img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .go a:hover img{transform:scale(1.04)}
 .go .lab{margin-top:24px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
-.go h2{font-size:clamp(28px,3vw,38px);line-height:1.15;margin-top:10px}
+.go h2{font-size:clamp(28px,3vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.12;margin-top:10px}
 .go p{margin:12px 0 0;font-weight:300;color:#2b3550;max-width:44ch}
 .go .more{display:inline-block;margin-top:18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--navy);padding-bottom:3px}
 .go a:focus-visible{outline:2px solid var(--navy);outline-offset:6px}
-.bigmark{max-width:1240px;margin:clamp(72px,10vw,120px) auto 0;padding:0 var(--pad);font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95}
+.bigmark{max-width:1240px;margin:clamp(72px,10vw,120px) auto 0;padding:0 var(--pad);font-size:clamp(48px,9vw,132px);font-weight:700;letter-spacing:-.045em;line-height:.93}
 footer{text-align:center;margin:0 var(--pad);padding:36px 0 56px;color:var(--mute);font-size:14px}
 footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display:block;margin-bottom:6px}
 </style>
@@ -44,8 +48,15 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 <body>
 <header class="hx">
   <div class="hx-text">
+    <svg class="stars" viewBox="0 0 400 300" aria-hidden="true">
+      <path d="M120 40 C126 92 138 104 190 110 C138 116 126 128 120 180 C114 128 102 116 50 110 C102 104 114 92 120 40Z" fill="#f2b632"/>
+      <path d="M300 10 L311 52 L340 20 L332 63 L373 45 L345 78 L390 80 L348 96 L384 124 L341 118 L356 160 L322 132 L314 176 L300 134 L286 176 L278 132 L244 160 L259 118 L216 124 L252 96 L210 80 L255 78 L227 45 L268 63 L260 20 L289 52Z" fill="#e3342f"/>
+      <path d="M330 170 L342 226 L392 205 L350 240 L392 276 L342 255 L330 310 L318 255 L268 276 L310 240 L268 205 L318 226Z" fill="#3b82c4"/>
+    </svg>
     <div class="hx-kick">The 51st Australian Gala &amp; Innovation Awards</div>
+    <div class="hx-lead">G&rsquo;day &amp; welcome to</div>
     <h1>Two Harbors, One Horizon</h1>
+    <p class="hx-sub">From our shores to yours.</p>
     <div class="hx-meta"><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span><span><b id="days">–</b> days to go</span><a class="tix" href="https://www.sfaussies.com/event-6913711">Get tickets</a></div>
   </div>
 </header>
