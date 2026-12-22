@@ -203,7 +203,7 @@ function show(id) {
       const m = L.marker(p.ll, {icon: L.divIcon({html: `<div class="pin">${i + 1}</div>`, className: '', iconSize: [26, 26], iconAnchor: [13, 13]})})
         .bindPopup(`<b>${esc(p.n)}</b><br>${esc(p.a)}`).addTo(layer);
       markers.push(m);
-      html += `<article class="card" tabindex="0" data-i="${i++}"><span class="num" aria-hidden="true">${no}</span><div><h3>${esc(p.n)}</h3><div class="meta">${esc(p.a)}${p.nowalk ? '' : ' · ' + esc(walk(p.ll))}</div><p>${esc(p.t)}</p><div class="links">${dirLinks(p)}</div></div></article>`;
+      html += `<article class="card" tabindex="0" data-i="${i++}"><span class="num" aria-hidden="true">${no}</span><div><h3>${esc(p.n)}</h3><div class="meta">${esc(p.a)}${p.nowalk ? '' : ' · ' + esc(walk(p.ll))}</div><p>${esc(p.t)}</p>${p.nowalk ? '' : `<div class="links">${dirLinks(p)}</div>`}</div></article>`;
     }
   }
   $('list').innerHTML = html;
