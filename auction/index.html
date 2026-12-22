@@ -448,11 +448,12 @@ $('mailForm').addEventListener('submit', async e => {
   btn.removeAttribute('aria-busy'); btn.textContent = 'Send';
 });
 const DONORS = [
-  ['Bonds Flying Roos'], ['SailGP'], ['Passage Nautical'], ['BridgeClimb Sydney'], ['Healdsburg Wine & Food Experience'],
-  ['Rosewood Sand Hill'], ['The Westin St. Francis'], ['Blundstone'], ['Tony Bianco'], ['Winebow'], ['Four Pillars'],
-  ['Penfolds'], ['Armadillo'], ['Ken Done Gallery'], ['NRL']
+  ['Bonds Flying Roos', 'bonds.com.au'], ['SailGP', 'sailgp.com'], ['Passage Nautical', 'passagenautical.com'], ['BridgeClimb Sydney', 'bridgeclimb.com'],
+  ['Healdsburg Wine & Food Experience', 'healdsburgwineandfood.com'], ['Rosewood Sand Hill', 'rosewoodsandhill.com'], ['The Westin St. Francis'],
+  ['Blundstone', 'blundstone.com'], ['Tony Bianco', 'tonybianco.com'], ['Winebow', 'winebow.com'], ['Four Pillars', 'fourpillarsgin.com'],
+  ['Penfolds', 'penfolds.com'], ['Armadillo'], ['Ken Done Gallery', 'kendone.com.au'], ['NRL', 'nrl.com']
 ];
-(() => { const li = DONORS.map(([n, logo]) => `<li>${logo ? `<img src="${logo}" alt="${esc(n)}">` : esc(n)}</li>`).join('');
+(() => { const li = DONORS.map(([n, d]) => `<li>${esc(n)}${d ? `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" width="18" height="18" loading="lazy">` : ''}</li>`).join('');
   $('donors').innerHTML = `<div class="track"><ul>${li}</ul><ul aria-hidden="true">${li}</ul></div>`; })();
 function renderGrid() {
   document.body.classList.toggle('all-view', cat === 'all');
@@ -639,7 +640,8 @@ footer{margin:0 clamp(20px,5vw,64px)!important;padding:36px 0 56px!important}
 .donors:hover .track{animation-play-state:paused}
 .donors ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
 .donors li{flex:none;padding:0 clamp(28px,4vw,52px);display:flex;align-items:center;height:44px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink,#0d1b3e);white-space:nowrap;opacity:.8}
-.donors li img{max-height:40px;max-width:140px;width:auto;height:auto;filter:grayscale(1);opacity:.75}
+.donors li img{width:18px;height:18px;margin-left:12px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .3s,opacity .3s}
+.donors li:hover img{filter:none;opacity:1}
 @keyframes donorScroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.donors{-webkit-mask-image:none;mask-image:none}.donors .track{animation:none;width:auto}.donors ul{flex-wrap:wrap;justify-content:center;row-gap:12px}.donors ul[aria-hidden]{display:none}}
 </style>
