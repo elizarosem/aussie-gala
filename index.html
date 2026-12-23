@@ -21,6 +21,10 @@ a{color:inherit}
 
 .hx-kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:22px}
 .hx h1{font-weight:700;font-size:clamp(56px,10.5vw,168px);line-height:.92;letter-spacing:-.045em;max-width:10ch;text-wrap:balance}
+.hx-title{display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,4vw,56px)}
+.hx-title h1{flex:none;max-width:none;white-space:nowrap}
+.hx-logo{flex:0 1 380px;width:100%;max-width:380px;height:auto}
+@media(max-width:700px){.hx-text{display:flex;flex-direction:column}.hx-title{display:contents}.hx-logo{order:-1;flex:none;width:210px;margin-bottom:36px}}
 .hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 34px;margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .hx-meta b{font-weight:400;color:var(--navy)}
 .tix{margin-left:auto;border:1px solid var(--navy);background:var(--navy);color:#fff;text-decoration:none;padding:13px 26px;font-size:12px;letter-spacing:.16em;transition:background .2s,color .2s}
@@ -53,7 +57,10 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
   <div class="hx-text">
     <div class="hx-kick">The 51st Australian Gala &amp; Innovation Awards</div>
     <div class="hx-lead">G&rsquo;day &amp; welcome to</div>
-    <h1>Two Harbors, One Horizon</h1>
+    <div class="hx-title">
+      <h1>Two Harbors, <br>One Horizon</h1>
+      <img class="hx-logo" src="img/aacc-sf-logo.png" width="414" height="145" alt="Australian American Chamber of Commerce San Francisco">
+    </div>
     <div class="hx-meta"><span>Saturday 6 February 2027</span><span>The Westin St. Francis, San Francisco</span><span><b id="days">–</b> days to go</span><a class="tix" href="https://www.sfaussies.com/event-6913711">Get tickets</a></div>
   </div>
 </header>
