@@ -19,7 +19,9 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-.aacc-logo{display:block;width:150px;height:auto;margin:0 auto}
+.bigmark .aacc-logo{display:block;flex:none;width:200px;height:auto}
+.bigmark:has(.aacc-logo){align-items:center;justify-content:space-between;gap:24px}
+@media(max-width:599px){.bigmark:has(.aacc-logo){flex-direction:column;align-items:flex-start}.bigmark .aacc-logo{width:130px}}
 </style>
 </head>
 <body>
@@ -219,9 +221,9 @@ footer{border-top:1px solid var(--line);margin:0 20px;padding-top:26px}
 
 
 
-<div class="bigmark" aria-hidden="true">Two Harbors,<br>One Horizon</div>
+<div class="bigmark"><span aria-hidden="true">Two Harbors,<br>One Horizon</span><img class="aacc-logo" src="../img/aacc-sf-logo.svg" width="200" height="69" alt="Australian American Chamber of Commerce San Francisco"></div>
 <div class="onward"><a href="../gala/">View the gala day guide</a></div>
-<footer><div class="donors" id="donors" aria-label="Auction prize donors"></div><img class="aacc-logo" src="../img/aacc-sf-logo.svg" width="150" height="51" alt="Australian American Chamber of Commerce San Francisco"></footer>
+<footer><div class="donors" id="donors" aria-label="Auction prize donors"></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -598,7 +600,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !
 .mbr{display:none}
 @media(max-width:600px){.mbr{display:inline}#gridTitle .hintv{margin-left:14px;padding-left:14px}#gridTitle .hintv.first{margin:10px 0 0;padding:0;border:0}}
 .bigmark{display:none}
-.d-footer .bigmark{display:block;max-width:1180px;margin:60px auto 0;padding:0 20px;font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95;color:var(--navy)}
+.d-footer .bigmark{display:flex;max-width:1180px;margin:60px auto 0;padding:0 20px;font-size:clamp(48px,9vw,132px);font-weight:300;letter-spacing:-.035em;line-height:.95;color:var(--navy)}
 
 
 #lab{position:fixed;left:14px;bottom:14px;z-index:2000;background:#fff;color:#151922;border:1px solid #d6c9ae;width:min(330px,calc(100vw - 28px));font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
