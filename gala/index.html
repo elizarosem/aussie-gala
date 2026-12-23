@@ -82,8 +82,15 @@ footer .sign{font-family:Caveat,cursive;font-size:30px;color:var(--navy);display
 @keyframes donorScroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.donors{-webkit-mask-image:none;mask-image:none}.donors .track{animation:none!important;width:auto}.donors ul{flex-wrap:wrap;justify-content:center;row-gap:12px}.donors ul[aria-hidden]{display:none}}
 </style>
+<style>
+.aacc-strip{max-width:1240px;margin:0 auto;padding:16px clamp(20px,5vw,64px)}
+.aacc-strip a{display:inline-block}
+.aacc-strip a:focus-visible{outline:2px solid #0d1b3e;outline-offset:4px}
+.aacc-logo{display:block;width:120px;height:auto}
+</style>
 </head>
 <body>
+<div class="aacc-strip"><a href="../" aria-label="Home: The Aussie Gala"><img class="aacc-logo" src="../img/aacc-sf-logo.svg" width="120" height="41" alt="Australian American Chamber of Commerce San Francisco"></a></div>
 <header class="hx">
   <div class="hx-media">
     <figure class="hx-a"><img src="img/hero-trail.jpg" alt="Trail signs for the Coastal Trail and Presidio Promenade at sunset, with Alcatraz on the bay behind" style="object-position:50% 56%"><figcaption>The Presidio</figcaption></figure>
